@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-01T17:27:33.271Z",
+  "testsetDir": "E:\\gradAI\\agent\\eval\\vision-testset",
+  "threshold": 75,
+  "preprocessOverride": null,
+  "rows": [
+    {
+      "image": "img01_slide.png",
+      "passUsed": 1,
+      "preprocess": "none",
+      "threshold": 75,
+      "preprocessOverride": null,
+      "pass1Confidence": 91.78,
+      "pass1LatencyMs": 8849,
+      "pass1LatencySec": 8.85,
+      "pass2Confidence": null,
+      "pass2LatencyMs": null,
+      "pass2LatencySec": null,
+      "finalConfidence": 91.78,
+      "score": 98.9,
+      "wordF1": 98.6,
+      "char3Gram": 98.9,
+      "englishRecall": 100,
+      "totalLatencyMs": 9195,
+      "totalLatencySec": 9.2,
+      "resizeMs": 331,
+      "preprocessMs": 19,
+      "inferMs": 8829,
+      "passes": {
+        "pass1": {
+          "mode": "none",
+          "confidence": 91.78,
+          "latencyMs": 8849,
+          "preprocessMs": 19,
+          "inferMs": 8829,
+          "skipped": false
+        },
+        "pass2": {
+          "mode": "gray-contrast",
+          "confidence": null,
+          "latencyMs": null,
+          "preprocessMs": null,
+          "inferMs": null,
+          "skipped": true
+        }
+      },
+      "dimensions": {
+        "originalWidth": 1280,
+        "originalHeight": 720,
+        "width": 1024,
+        "height": 576,
+        "scaledBytes": 82622
+      },
+      "ram": {
+        "nodeRssMB": 106,
+        "nodeHeapMB": 6,
+        "sysTotalMB": 8138,
+        "sysUsedMB": 7329,
+        "sysFreeMB": 809,
+        "ollamaProcessMB": null,
+        "ollamaModels": []
+      },
+      "cleanedText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏",
+      "rawText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏"
+    },
+    {
+      "image": "img02_notes.png",
+      "passUsed": 1,
+      "preprocess": "none",
+      "threshold": 75,
+      "preprocessOverride": null,
+      "pass1Confidence": 92.39,
+      "pass1LatencyMs": 3970,
+      "pass1LatencySec": 3.97,
+      "pass2Confidence": null,
+      "pass2LatencyMs": null,
+      "pass2LatencySec": null,
+      "finalConfidence": 92.39,
+      "score": 96.5,
+      "wordF1": 95.5,
+      "char3Gram": 96.9,
+      "englishRecall": 100,
+      "totalLatencyMs": 4308,
+      "totalLatencySec": 4.31,
+      "resizeMs": 333,
+      "preprocessMs": 24,
+      "inferMs": 3946,
+      "passes": {
+        "pass1": {
+          "mode": "none",
+          "confidence": 92.39,
+          "latencyMs": 3970,
+          "preprocessMs": 24,
+          "inferMs": 3946,
+          "skipped": false
+        },
+        "pass2": {
+          "mode": "gray-contrast",
+          "confidence": null,
+          "latencyMs": null,
+          "preprocessMs": null,
+          "inferMs": null,
+          "skipped": true
+        }
+      },
+      "dimensions": {
+        "originalWidth": 900,
+        "originalHeight": 1100,
+        "width": 838,
+        "height": 1024,
+        "scaledBytes": 91725
+      },
+      "ram": {
+        "nodeRssMB": 133,
+        "nodeHeapMB": 6,
+        "sysTotalMB": 8138,
+        "sysUsedMB": 7409,
+        "sysFreeMB": 729,
+        "ollamaProcessMB": null,
+        "ollamaModels": []
+      },
+      "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي",
+      "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي"
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "passUsed": 2,
+      "preprocess": "gray-contrast",
+      "threshold": 75,
+      "preprocessOverride": null,
+      "pass1Confidence": 63.91,
+      "pass1LatencyMs": 3696,
+      "pass1LatencySec": 3.7,
+      "pass2Confidence": 82.09,
+      "pass2LatencyMs": 860,
+      "pass2LatencySec": 0.86,
+      "finalConfidence": 82.09,
+      "score": 93,
+      "wordF1": 92.3,
+      "char3Gram": 91.9,
+      "englishRecall": 100,
+      "totalLatencyMs": 4985,
+      "totalLatencySec": 4.99,
+      "resizeMs": 423,
+      "preprocessMs": 250,
+      "inferMs": 4307,
+      "passes": {
+        "pass1": {
+          "mode": "none",
+          "confidence": 63.91,
+          "latencyMs": 3696,
+          "preprocessMs": 29,
+          "inferMs": 3667,
+          "skipped": false
+        },
+        "pass2": {
+          "mode": "gray-contrast",
+          "confidence": 82.09,
+          "latencyMs": 860,
+          "preprocessMs": 221,
+          "inferMs": 640,
+          "skipped": false
+        }
+      },
+      "dimensions": {
+        "originalWidth": 900,
+        "originalHeight": 1100,
+        "width": 838,
+        "height": 1024,
+        "scaledBytes": 535289
+      },
+      "ram": {
+        "nodeRssMB": 147,
+        "nodeHeapMB": 7,
+        "sysTotalMB": 8138,
+        "sysUsedMB": 7351,
+        "sysFreeMB": 787,
+        "ollamaProcessMB": null,
+        "ollamaModels": []
+      },
+      "cleanedText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)0*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس",
+      "rawText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)0*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس"
+    }
+  ],
+  "summary": {
+    "count": 3,
+    "scoredCount": 3,
+    "threshold": 75,
+    "preprocessOverride": null,
+    "pass1Count": 2,
+    "pass2Count": 1,
+    "meanPass1Confidence": 82.69,
+    "meanFinalConfidence": 88.75,
+    "meanScore": 96.1,
+    "meanWordF1": 95.5,
+    "meanChar3Gram": 95.9,
+    "meanEnglishRecall": 100,
+    "meanLatencyMs": 6162.7,
+    "meanLatencySec": 6.16,
+    "maxNodeRssMB": 147,
+    "maxSysUsedMB": 7409
+  }
+}

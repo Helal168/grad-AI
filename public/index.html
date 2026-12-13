@@ -3,295 +3,1536 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grad AI — المساعد الذكي</title>
+<title>Grad AI — مساعدك الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#f4f6fb; --card:#ffffff; --text:#1b2433; --muted:#6b7686; --primary:#1f3a5f; --primary-text:#fff; --user:#1f3a5f; --user-text:#fff; --bot:#ffffff; --border:#dde3ee; --chip:#eef2f9; --ok:#1e9e5a; --bad:#d64545; --tool:#fff6e0; --tool-border:#f0d9a0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#10141c; --card:#171d29; --text:#e8edf6; --muted:#98a3b6; --primary:#4c7bd1; --primary-text:#fff; --user:#2d4f8f; --user-text:#fff; --bot:#1b2230; --border:#283042; --chip:#212a3a; --tool:#2c2616; --tool-border:#5b4c22; } }
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif; font-size: 16px; line-height: 1.7; }
-.app { max-width: 860px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; }
-.logo { width: 38px; height: 38px; border-radius: 10px; background: var(--primary); color: var(--primary-text); display: grid; place-items: center; font-weight: 700; font-size: 20px; }
-.title { font-weight: 700; line-height: 1.2; }
-.subtitle { font-size: 12.5px; color: var(--muted); }
-.controls { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
-.dot.on { background: var(--ok); } .dot.off { background: var(--bad); }
-select, button { font: inherit; font-size: 13px; }
-select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); direction: ltr; }
-.ghost { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
-.ghost:hover { background: var(--chip); }
-main { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
-.welcome { margin: auto; text-align: center; max-width: 560px; }
-.welcome h1 { margin: 6px 0; font-size: 24px; }
-.welcome p { color: var(--muted); margin: 4px 0 16px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.chip { background: var(--chip); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 14px; }
-.chip:hover { border-color: var(--primary); }
-.msg { display: flex; flex-direction: column; max-width: 88%; }
-.msg.user { align-self: flex-start; }   /* RTL: start = right */
-.msg.bot { align-self: flex-end; }
-.bubble { padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border); word-wrap: break-word; overflow-wrap: anywhere; }
-.user .bubble { background: var(--user); color: var(--user-text); border-color: transparent; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-.bot .bubble { background: var(--bot); border-bottom-left-radius: 4px; }
-.bubble p { margin: 0 0 6px; } .bubble p:last-child { margin-bottom: 0; }
-.bubble ul, .bubble ol { margin: 4px 0 6px; padding-right: 22px; padding-left: 0; }
-.bubble h4 { margin: 6px 0 4px; }
-.bubble code { background: var(--chip); padding: 1px 5px; border-radius: 5px; direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 14px; }
-.bubble hr { border: 0; border-top: 1px solid var(--border); margin: 8px 0; }
-.status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; min-height: 22px; }
-.dots span { display: inline-block; width: 6px; height: 6px; margin: 0 1px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
-.dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
-.tools { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-details.tool { background: var(--tool); border: 1px solid var(--tool-border); border-radius: 10px; padding: 4px 10px; font-size: 13px; }
-details.tool summary { cursor: pointer; }
-details.tool.bad { border-color: var(--bad); }
-details.tool pre { direction: ltr; text-align: left; white-space: pre-wrap; margin: 6px 0 2px; font-size: 12px; max-height: 180px; overflow: auto; }
-.meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.err { color: var(--bad); }
-footer { padding: 10px 16px 14px; background: var(--card); border-top: 1px solid var(--border); }
-form { display: flex; gap: 8px; align-items: flex-end; }
-textarea { flex: 1; resize: none; max-height: 140px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; line-height: 1.5; }
-textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
-.send, .stop { padding: 10px 18px; border-radius: 12px; border: 0; background: var(--primary); color: var(--primary-text); cursor: pointer; font-size: 15px; }
-.stop { background: var(--bad); }
-.send:disabled { opacity: .5; cursor: default; }
-.hint { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+/* ═══════════════════════════════════════════════════════
+   GRAD AI — Premium Dark Design System
+   Identity: "كشكول الليل" — The Night Study Companion
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Core Palette ── */
+  --void: #050a14;
+  --deep: #0a1120;
+  --base: #0f1829;
+  --raised: #152036;
+  --elevated: #1b2a47;
+  --glass: rgba(21, 32, 54, 0.65);
+  --glass-border: rgba(255, 180, 60, 0.12);
+  --glass-border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* ── Accent: Warm Amber Glow ── */
+  --amber: #F5A623;
+  --amber-bright: #FFB84D;
+  --amber-dim: #C47F0A;
+  --amber-glow: rgba(245, 166, 35, 0.15);
+  --amber-glow-strong: rgba(245, 166, 35, 0.3);
+
+  /* ── Semantic ── */
+  --text-primary: #F0F2F7;
+  --text-secondary: #8B95AD;
+  --text-tertiary: #566179;
+  --text-on-amber: #0a0e18;
+  --danger: #FF6B6B;
+  --danger-dim: rgba(255, 107, 107, 0.15);
+  --success: #4ADE80;
+  --success-dim: rgba(74, 222, 128, 0.12);
+
+  /* ── Type ── */
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "IBM Plex Sans Arabic", -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.85rem;
+  --fs-md: 0.95rem;
+  --fs-lg: 1.15rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-hero: 2.6rem;
+  --lh: 1.75;
+
+  /* ── Space & Shape ── */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+  --t-fast: 150ms;
+  --t-mid: 300ms;
+  --t-slow: 500ms;
+}
+
+/* ═══ Reset ═══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--void);
+  color: var(--text-primary);
+  font: 400 var(--fs-md)/var(--lh) var(--font-body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--amber-glow-strong);
+  color: var(--text-primary);
+}
+.msg, textarea { unicode-bidi: plaintext; }
 [hidden] { display: none !important; }
+
+/* ═══ App Shell ═══ */
+.app {
+  height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Ambient Background Glow ── */
+.app::before {
+  content: "";
+  position: fixed;
+  top: -40%;
+  right: -20%;
+  width: 70vw;
+  height: 70vw;
+  max-width: 700px;
+  max-height: 700px;
+  background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, rgba(245,166,35,0.02) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.app::after {
+  content: "";
+  position: fixed;
+  bottom: -30%;
+  left: -15%;
+  width: 55vw;
+  height: 55vw;
+  max-width: 550px;
+  max-height: 550px;
+  background: radial-gradient(circle, rgba(74,222,128,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ Header ═══ */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--glass-border-subtle);
+  position: relative;
+  z-index: 20;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 42px; height: 42px;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--amber) 0%, #E8890C 100%);
+  display: grid;
+  place-items: center;
+  font: 700 1.25rem var(--font-display);
+  color: var(--text-on-amber);
+  box-shadow: 0 4px 20px rgba(245,166,35,0.3);
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  font: 700 1.2rem var(--font-display);
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-tag {
+  font: 500 var(--fs-xs)/1 var(--font-body);
+  background: var(--amber-glow);
+  color: var(--amber-bright);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(245,166,35,0.2);
+}
+.brand-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: 1.2;
+}
+
+.hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Status */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+.status-dot.on { background: var(--success); box-shadow: 0 0 8px rgba(74,222,128,0.5); }
+.status-dot.off { background: var(--danger); }
+
+/* Model select */
+.model-sel {
+  font: 500 var(--fs-xs) var(--font-body);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  color: var(--text-secondary);
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  direction: ltr;
+  cursor: pointer;
+}
+.model-sel:hover { border-color: var(--glass-border); }
+
+/* Buttons (generic) */
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--glass-border-subtle);
+  background: rgba(255,255,255,0.03);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all var(--t-fast);
+}
+.icon-btn:hover {
+  background: rgba(255,255,255,0.07);
+  color: var(--text-primary);
+  border-color: var(--glass-border);
+}
+
+.ghost-btn {
+  font: 500 var(--fs-xs) var(--font-body);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.ghost-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--text-primary);
+  border-color: var(--glass-border);
+}
+
+/* Mode Switch: Fast vs Deep */
+.mode-switch {
+  display: inline-flex;
+  border-radius: var(--r-pill);
+  padding: 3px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  gap: 2px;
+}
+.mode-opt {
+  font: 600 var(--fs-xs) var(--font-body);
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+.mode-opt:hover { color: var(--text-secondary); }
+.mode-opt.active {
+  background: linear-gradient(135deg, var(--amber), #E8890C);
+  color: var(--text-on-amber);
+  box-shadow: 0 2px 10px rgba(245,166,35,0.3);
+}
+
+/* ═══ Chat Area ═══ */
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px 32px;
+  position: relative;
+  z-index: 1;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* scrollbar */
+main::-webkit-scrollbar { width: 5px; }
+main::-webkit-scrollbar-track { background: transparent; }
+main::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 10px; }
+main::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* ═══ Welcome Hero ═══ */
+.hero {
+  margin: 0 auto;
+  max-width: 640px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0 12px;
+}
+
+/* Prevent flexbox vertical centering overflow clipping on shorter viewports */
+main:has(.hero) {
+  justify-content: safe center;
+}
+
+/* Animated glowing orb */
+.orb-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+.orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFD07B 0%, var(--amber) 35%, #C47F0A 65%, #8B5600 100%);
+  box-shadow:
+    0 0 60px rgba(245,166,35,0.35),
+    0 0 120px rgba(245,166,35,0.15),
+    inset 0 -6px 20px rgba(0,0,0,0.3);
+  animation: float 6s ease-in-out infinite;
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 22%;
+  width: 30%;
+  height: 20%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.45) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(4px);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.03); }
+}
+
+.hero-text {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hero-text h2 {
+  font: 700 var(--fs-2xl)/1.25 var(--font-display);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--amber-bright) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-text p {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+/* Subject chips row */
+.subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.subj {
+  font-size: var(--fs-xs);
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  color: var(--text-secondary);
+}
+
+/* Suggestion Cards — Glass gradient cards */
+.suggest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.suggest-card {
+  position: relative;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border-subtle);
+  background: linear-gradient(145deg, rgba(245,166,35,0.06) 0%, rgba(21,32,54,0.8) 100%);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all var(--t-mid);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.suggest-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(245,166,35,0.12) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity var(--t-mid);
+}
+.suggest-card:hover {
+  border-color: rgba(245,166,35,0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(245,166,35,0.1);
+}
+.suggest-card:hover::before { opacity: 1; }
+
+.suggest-icon {
+  font-size: 1.3rem;
+  position: relative;
+  z-index: 1;
+}
+.suggest-text {
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+}
+.suggest-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  position: relative;
+  z-index: 1;
+}
+
+/* Feature banner row */
+.features-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.feat-card {
+  padding: 14px 12px;
+  border-radius: var(--r-md);
+  border: 1px dashed rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--t-mid);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.feat-card:hover {
+  border-style: solid;
+  border-color: var(--glass-border);
+  background: rgba(255,255,255,0.04);
+}
+.feat-emoji { font-size: 1.5rem; }
+.feat-title { font-size: var(--fs-xs); font-weight: 600; color: var(--text-primary); }
+.feat-sub { font-size: 0.68rem; color: var(--text-tertiary); }
+.feat-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--amber), #E8890C);
+  color: var(--text-on-amber);
+}
+
+/* ═══ Chat Messages ═══ */
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+}
+.msg-row.user { align-self: flex-start; /* RTL: right */ }
+.msg-row.bot { align-self: stretch; max-width: 100%; }
+
+/* User Bubble */
+.bubble-user {
+  padding: 12px 18px;
+  border-radius: var(--r-lg);
+  border-end-start-radius: 6px;
+  background: linear-gradient(135deg, var(--amber) 0%, #E8890C 100%);
+  color: var(--text-on-amber);
+  font-weight: 500;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  box-shadow: 0 4px 24px rgba(245,166,35,0.25);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Agent Bubble — Glassmorphic notebook page */
+.bubble-bot {
+  padding: 18px 22px;
+  border-radius: var(--r-lg);
+  border-end-end-radius: 6px;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border-subtle);
+  border-inline-start: 3px solid var(--amber-dim);
+  font-size: var(--fs-md);
+  line-height: 1.85;
+  position: relative;
+  word-break: break-word;
+}
+.bubble-bot p { margin: 0 0 6px; }
+.bubble-bot p:last-child { margin-bottom: 0; }
+.bubble-bot strong { color: var(--amber-bright); font-weight: 600; }
+.bubble-bot code {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: "Fira Code", "Courier New", monospace;
+  font-size: var(--fs-sm);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.bubble-bot pre {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  margin: 10px 0;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+}
+.bubble-bot pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.bubble-bot ul, .bubble-bot ol {
+  padding-inline-start: 22px;
+  margin: 6px 0;
+}
+.bubble-bot h4 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin: 14px 0 6px;
+  color: var(--amber-bright);
+}
+.bubble-bot hr {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  margin: 12px 0;
+}
+
+/* Citation card */
+.cite-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--success-dim);
+  border: 1px solid rgba(74,222,128,0.2);
+  font-size: var(--fs-sm);
+  color: var(--success);
+  font-weight: 500;
+}
+
+/* Unsure badge */
+.unsure-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--danger);
+  border: 1px solid rgba(255,107,107,0.3);
+  background: var(--danger-dim);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  margin-inline: 4px;
+}
+
+/* Tool cards */
+.tools-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+details.tool-item {
+  background: rgba(245,166,35,0.06);
+  border: 1px solid rgba(245,166,35,0.15);
+  border-radius: var(--r-sm);
+  padding: 8px 14px;
+  font-size: var(--fs-xs);
+}
+details.tool-item summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+details.tool-item.bad {
+  background: var(--danger-dim);
+  border-color: rgba(255,107,107,0.2);
+}
+details.tool-item pre {
+  background: rgba(0,0,0,0.3);
+  border: none;
+  margin: 8px 0 2px;
+  padding: 10px;
+  font-size: 11px;
+  max-height: 160px;
+  overflow: auto;
+  direction: ltr;
+  text-align: left;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+/* Thinking */
+.think-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.think-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  position: relative;
+}
+.think-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.think-dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+.think-dots span:nth-child(2) { animation-delay: 0.2s; }
+.think-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Message footer */
+.msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+.meta-stats {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.meta-actions {
+  display: flex;
+  gap: 4px;
+}
+.meta-btn {
+  font: 500 var(--fs-xs) var(--font-body);
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-tertiary);
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.meta-btn:hover {
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.04);
+  border-color: var(--glass-border-subtle);
+}
+
+/* ═══ Composer ═══ */
+footer {
+  padding: 10px 20px 16px;
+  background: linear-gradient(to top, var(--void) 0%, rgba(5,10,20,0.95) 100%);
+  position: relative;
+  z-index: 20;
+}
+
+.attach-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.attach-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+}
+.attach-x {
+  color: var(--danger);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5px solid var(--glass-border-subtle);
+  border-radius: var(--r-lg);
+  transition: border-color var(--t-mid), box-shadow var(--t-mid);
+}
+.composer:focus-within {
+  border-color: rgba(245,166,35,0.3);
+  box-shadow: 0 0 0 4px rgba(245,166,35,0.07), 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.comp-tools {
+  display: flex;
+  gap: 4px;
+}
+.comp-btn {
+  width: 38px; height: 38px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: rgba(255,255,255,0.04);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all var(--t-fast);
+}
+.comp-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--text-primary);
+}
+
+textarea#input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: 400 var(--fs-md)/1.6 var(--font-body);
+  min-height: 38px;
+  max-height: 140px;
+  padding: 8px 6px;
+  resize: none;
+}
+textarea#input::placeholder {
+  color: var(--text-tertiary);
+}
+textarea#input:focus { outline: none; }
+
+.send-btn {
+  width: 42px; height: 42px;
+  border-radius: var(--r-md);
+  border: none;
+  background: linear-gradient(135deg, var(--amber) 0%, #E8890C 100%);
+  color: var(--text-on-amber);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(245,166,35,0.3);
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+  flex-shrink: 0;
+}
+.send-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 24px rgba(245,166,35,0.4);
+}
+.send-btn:active { transform: scale(0.97); }
+.send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.stop-btn {
+  width: 42px; height: 42px;
+  border-radius: var(--r-md);
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(255,107,107,0.3);
+  transition: transform var(--t-fast);
+  flex-shrink: 0;
+}
+.stop-btn:hover { transform: scale(1.05); }
+
+.comp-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  padding: 0 4px;
+}
+
+/* ═══ Modals ═══ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-mid);
+}
+.overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  background: var(--base);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--r-xl);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  max-width: 520px;
+  width: 100%;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transform: translateY(16px) scale(0.97);
+  transition: transform var(--t-mid);
+}
+.overlay.show .modal {
+  transform: translateY(0) scale(1);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-title {
+  font: 600 var(--fs-lg) var(--font-display);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Voice modal */
+.voice-viz {
+  background: rgba(255,255,255,0.02);
+  border: 1px dashed rgba(255,255,255,0.08);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+}
+.wave-bar {
+  width: 4px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--text-tertiary);
+  transition: height 0.2s;
+}
+.voice-viz.rec .wave-bar {
+  background: var(--amber);
+  animation: wav 1s ease-in-out infinite alternate;
+}
+.voice-viz.rec .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+.voice-viz.rec .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+.voice-viz.rec .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+.voice-viz.rec .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+.voice-viz.rec .wave-bar:nth-child(6) { animation-delay: 0.2s; }
+.voice-viz.rec .wave-bar:nth-child(7) { animation-delay: 0.4s; }
+@keyframes wav {
+  0% { height: 8px; } 100% { height: 38px; }
+}
+
+.mic-btn-big {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--amber), #E8890C);
+  color: var(--text-on-amber);
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 30px rgba(245,166,35,0.35);
+  transition: transform var(--t-fast);
+}
+.mic-btn-big:hover { transform: scale(1.06); }
+.voice-viz.rec .mic-btn-big {
+  animation: mic-pulse 1.5s infinite;
+}
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245,166,35,0.4); }
+  70% { box-shadow: 0 0 0 20px rgba(245,166,35,0); }
+  100% { box-shadow: 0 0 0 0 rgba(245,166,35,0); }
+}
+
+.voice-status { font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
+.voice-time { font-family: "Fira Code", monospace; font-size: var(--fs-xs); color: var(--text-tertiary); }
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-chip {
+  font: 500 var(--fs-xs) var(--font-body);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border-subtle);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.preset-chip:hover {
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+  background: rgba(245,166,35,0.08);
+}
+
+/* Notice */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--glass-border-subtle);
+  line-height: 1.6;
+}
+.notice.ok { border-color: rgba(74,222,128,0.2); }
+.notice.warn { border-color: rgba(245,166,35,0.2); }
+
+/* Vision modal */
+.drop-area {
+  border: 2px dashed rgba(255,255,255,0.1);
+  border-radius: var(--r-lg);
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.drop-area:hover {
+  border-color: rgba(245,166,35,0.3);
+  background: rgba(245,166,35,0.04);
+}
+.drop-icon {
+  color: var(--text-tertiary);
+}
+.drop-title {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.drop-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.demo-item {
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--r-sm);
+  padding: 10px;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  background: rgba(255,255,255,0.02);
+  transition: all var(--t-fast);
+  text-align: start;
+}
+.demo-item:hover {
+  border-color: var(--glass-border);
+  background: rgba(255,255,255,0.04);
+}
+
+/* Study tool cards */
+.study-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--glass-border-subtle);
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  transition: all var(--t-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.study-card:hover {
+  border-color: rgba(245,166,35,0.25);
+  background: rgba(245,166,35,0.04);
+  transform: translateY(-1px);
+}
+.study-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.study-card-desc {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+/* modal common */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.amber-btn {
+  font: 600 var(--fs-sm) var(--font-body);
+  background: linear-gradient(135deg, var(--amber), #E8890C);
+  color: var(--text-on-amber);
+  border: none;
+  padding: 8px 20px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.amber-btn:hover { transform: translateY(-1px); }
+.amber-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+/* ═══ Responsive ═══ */
+@media (max-width: 600px) {
+  header { padding: 10px 14px; }
+  .brand h1 { font-size: 1rem; }
+  .brand-sub { display: none; }
+  main { padding: 16px 14px; }
+  .hero-text h2 { font-size: var(--fs-xl); }
+  .suggest-grid { grid-template-columns: 1fr; }
+  .features-row { grid-template-columns: 1fr; }
+  .msg-row { max-width: 94%; }
+  footer { padding: 8px 14px 12px; }
+  .orb-wrap { width: 80px; height: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb { animation: none; }
+  .think-dots span { animation: none; opacity: 0.5; }
+  .voice-viz.rec .wave-bar { animation: none; }
+  .voice-viz.rec .mic-btn-big { animation: none; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
+
+  <!-- ══ Header ══ -->
   <header>
     <div class="brand">
-      <div class="logo">G</div>
-      <div><div class="title">Grad AI</div><div class="subtitle" id="subtitle">مساعد تعليمي يعمل محليًا على الجهاز — بدون إنترنت</div></div>
+      <div class="brand-mark">G</div>
+      <div>
+        <h1>Grad AI <span class="brand-tag">مساعد المذاكرة</span></h1>
+        <div class="brand-sub" id="subtitle">مواد الكلية تُجاب محليًا من الكتب</div>
+      </div>
     </div>
-    <div class="controls">
-      <span id="dot" class="dot"></span><span id="statusText">جاري الفحص…</span>
-      <select id="model" title="النموذج"></select>
-      <button id="clear" class="ghost" type="button">محادثة جديدة</button>
+    <div class="hdr-actions">
+      <div class="status-chip">
+        <span id="dot" class="status-dot"></span>
+        <span id="statusText">جاري الفحص…</span>
+      </div>
+      <select id="model" class="model-sel" title="النموذج"></select>
+      <!-- Mode switch: Fast vs Deep -->
+      <div class="mode-switch" role="group" aria-label="وضع الإجابة">
+        <button id="modeFast" class="mode-opt active" type="button" title="إجابة سريعة ومباشرة">⚡ سريع</button>
+        <button id="modeDeep" class="mode-opt" type="button" title="إجابة مفصلة بأمثلة ومقارنات">🎯 دقيق</button>
+      </div>
+      <button id="clear" class="ghost-btn" type="button">محادثة جديدة</button>
     </div>
   </header>
 
+  <!-- ══ Chat ══ -->
   <main id="chat"></main>
 
+  <!-- ══ Composer ══ -->
   <footer>
-    <form id="form">
-      <textarea id="input" rows="1" placeholder="اكتب سؤالك هنا…  (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
-      <button id="send" class="send" type="submit">إرسال</button>
-      <button id="stop" class="stop" type="button" hidden>إيقاف</button>
+    <div id="attachTray" class="attach-tray" hidden></div>
+    <form id="form" autocomplete="off">
+      <div class="composer">
+        <div class="comp-tools">
+          <button id="btnVoice" class="comp-btn" type="button" title="تسجيل صوتي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button id="btnVision" class="comp-btn" type="button" title="إرفاق صورة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+          </button>
+        </div>
+        <textarea id="input" rows="1" placeholder="اسأل سؤالك هنا…"></textarea>
+        <button id="send" class="send-btn" type="submit" title="إرسال">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+        <button id="stop" class="stop-btn" type="button" title="إيقاف" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+      </div>
     </form>
-    <div class="hint">النموذج صغير ويعمل على جهازك، فقد تستغرق الإجابة من نصف دقيقة لدقيقتين، وقد يخطئ أحيانًا.</div>
+    <div class="comp-hint">
+      <span>Enter لإرسال · Shift+Enter لسطر جديد</span>
+      <span id="modeHint">⚡ وضع السرعة · الإجابات موثقة من الكتب 📚</span>
+    </div>
   </footer>
 </div>
 
-<script>
-const $ = (s) => document.querySelector(s);
-const chat = $("#chat"), input = $("#input"), sendBtn = $("#send"), stopBtn = $("#stop"), modelSel = $("#model");
-let history = [], controller = null, busy = false;
+<!-- ══ Modal: Voice ══ -->
+<div id="modalVoice" class="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🎙️ تسجيل صوتي <span class="feat-badge">تجريبي</span></div>
+      <button class="icon-btn close-modal" type="button">✕</button>
+    </div>
+    <div class="voice-viz" id="voiceViz">
+      <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+      <button id="recBtn" class="mic-btn-big" type="button">🎙️</button>
+      <div class="voice-status" id="voiceMsg">اضغط للتسجيل بالعامية</div>
+      <div class="voice-time" id="voiceTime">00:00</div>
+    </div>
+    <div>
+      <div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-bottom:6px;font-weight:600">أو جرّب سؤال جاهز:</div>
+      <div class="preset-chips">
+        <button class="preset-chip" type="button" data-preset="اشرحلي الـ Overfitting بالبلدي وإزاي أعالجه؟">اشرحلي الـ Overfitting</button>
+        <button class="preset-chip" type="button" data-preset="يعني إيه Broker في بروتوكول MQTT وليه بنستخدمه؟">يعني إيه Broker في MQTT؟</button>
+      </div>
+    </div>
+    <div class="notice warn">ميزة التعرف على الصوت المحلي (STT) قيد التطوير. حالياً يمكنك اختيار سؤال جاهز أو تسجيل تجريبي.</div>
+    <div class="modal-footer">
+      <button class="ghost-btn close-modal" type="button">إلغاء</button>
+      <button id="applyVoice" class="amber-btn" type="button" disabled>استخدام النص</button>
+    </div>
+  </div>
+</div>
 
-/*MD_START*/
-function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function inline(s) {
+<!-- ══ Modal: Vision ══ -->
+<div id="modalVision" class="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📷 تحليل السلايدات <span class="feat-badge">Vision</span></div>
+      <button class="icon-btn close-modal" type="button">✕</button>
+    </div>
+    <div class="drop-area" id="dropZone">
+      <svg class="drop-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="drop-title">اسحب صورة السلايد هنا</div>
+      <div class="drop-hint">PNG · JPG · WebP · حتى 10MB</div>
+      <input type="file" id="fileIn" accept="image/*" hidden>
+    </div>
+    <div>
+      <div style="font-size:var(--fs-xs);font-weight:600;margin-bottom:6px;color:var(--text-secondary)">أو اختر سلايد تجريبي:</div>
+      <div class="demo-grid">
+        <div class="demo-item" data-name="Overfitting_Slide.png" data-desc="منحنى Overfitting vs Underfitting">📊 منحنى Overfitting</div>
+        <div class="demo-item" data-name="MQTT_Architecture.png" data-desc="معمارية MQTT Broker">🌐 معمارية MQTT</div>
+      </div>
+    </div>
+    <div class="notice ok">مكتبة الرؤية الحاسوبية (VLM) قيد الربط. يمكنك إرفاق أي صورة وسيرافقها تنبيه في المحادثة.</div>
+    <div class="modal-footer">
+      <button class="ghost-btn close-modal" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   Grad AI — Client Logic
+   ═══════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const chat = $("#chat"), input = $("#input");
+const sendBtn = $("#send"), stopBtn = $("#stop");
+const modelSel = $("#model"), dot = $("#dot");
+const statusText = $("#statusText"), subtitle = $("#subtitle");
+const attachTray = $("#attachTray");
+const modeFast = $("#modeFast"), modeDeep = $("#modeDeep"), modeHint = $("#modeHint");
+
+let history = [], controller = null, busy = false, geminiOn = false;
+let activeAttach = null;
+let currentMode = "fast"; // 'fast' | 'deep'
+let availableModels = [];
+
+function setMode(mode, syncModel = true) {
+  currentMode = mode === "deep" ? "deep" : "fast";
+  modeFast.classList.toggle("active", currentMode === "fast");
+  modeDeep.classList.toggle("active", currentMode === "deep");
+  modeHint.textContent = currentMode === "deep"
+    ? "🎯 وضع الدقة · بحث أعمق (5 مقاطع) وشرح مفصل 📚"
+    : "⚡ وضع السرعة · إجابة سريعة ومباشرة (3 مقاطع) 📚";
+  if (syncModel && availableModels.length > 1) {
+    // Pick smallest model for fast, largest model for deep based on parameter size in name (e.g. 2b vs 4b)
+    const bySize = [...availableModels].sort((a, b) => {
+      const sa = parseFloat((a.match(/(\d+(?:\.\d+)?)b/i) || [, 99])[1]);
+      const sb = parseFloat((b.match(/(\d+(?:\.\d+)?)b/i) || [, 99])[1]);
+      return sa - sb;
+    });
+    modelSel.value = currentMode === "fast" ? bySize[0] : bySize[bySize.length - 1];
+  }
+}
+modeFast.onclick = () => setMode("fast");
+modeDeep.onclick = () => setMode("deep");
+
+/* ── Markdown renderer ── */
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function inl(s) {
   s = esc(s);
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  if (/مش متأكد|غير متأكد|not sure/i.test(s))
+    s = s.replace(/(مش متأكد|غير متأكد|not sure)/gi, '<span class="unsure-tag">⚠ $1</span>');
   return s;
 }
 function md(text) {
-  const lines = String(text).replace(/\r/g, "").split("\n");
-  let out = "", list = null;
-  const close = () => { if (list) { out += "</" + list + ">"; list = null; } };
+  const lines = String(text).replace(/\r/g,"").split("\n");
+  let out = "", list = null, inCode = false, codeBuf = "";
+  const cl = () => { if (list) { out += "</"+list+">"; list = null; } };
   for (const raw of lines) {
+    if (/^```/.test(raw)) {
+      if (inCode) { out += "<pre><code>" + esc(codeBuf) + "</code></pre>"; codeBuf = ""; inCode = false; }
+      else { cl(); inCode = true; }
+      continue;
+    }
+    if (inCode) { codeBuf += (codeBuf?"\n":"") + raw; continue; }
     const line = raw.trimEnd();
+    if (/^\s*📚\s*المصدر:/.test(line)) {
+      cl();
+      out += `<div class="cite-card"><span style="font-size:1.1em">📚</span><span>${inl(line.replace(/^\s*📚\s*/,""))}</span></div>`;
+      continue;
+    }
     let m;
-    if (/^\s*-{3,}\s*$/.test(line)) { close(); out += "<hr>"; }
-    else if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += "<li>" + inline(m[1]) + "</li>"; }
-    else if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += "<li>" + inline(m[2]) + "</li>"; }
-    else if ((m = line.match(/^#{1,4}\s+(.*)$/))) { close(); out += "<h4>" + inline(m[1]) + "</h4>"; }
-    else if (line.trim() === "") { close(); }
-    else { close(); out += "<p>" + inline(line) + "</p>"; }
+    if (/^\s*-{3,}\s*$/.test(line)) { cl(); out += "<hr>"; }
+    else if ((m=line.match(/^\s*[-*•]\s+(.*)$/))) { if(list!=="ul"){cl();out+="<ul>";list="ul";} out+="<li>"+inl(m[1])+"</li>"; }
+    else if ((m=line.match(/^\s*(\d+)[.)]\s+(.*)$/))) { if(list!=="ol"){cl();out+="<ol>";list="ol";} out+="<li>"+inl(m[2])+"</li>"; }
+    else if ((m=line.match(/^#{1,4}\s+(.*)$/))) { cl(); out+="<h4>"+inl(m[1])+"</h4>"; }
+    else if (line.trim()==="") { cl(); }
+    else { cl(); out+="<p>"+inl(line)+"</p>"; }
   }
-  close();
+  cl();
+  if (inCode) out += "<pre><code>" + esc(codeBuf) + "</code></pre>";
   return out;
 }
-/*MD_END*/
 
-const SUGGESTIONS = [
-  "ايه هو الـ overfitting؟",
-  "What is MQTT?",
-  "يعني إيه Broker في MQTT؟",
-  "What is an algorithm?",
-  "ايه الفرق بين supervised و unsupervised learning؟",
-  "What is data cleaning?",
+/* ── Suggestions data ── */
+const CARDS = [
+  { icon:"🧠", text:"يعني إيه Overfitting وإزاي أتجنبه؟", hint:"مفهوم أساسي" },
+  { icon:"🌐", text:"What is MQTT and why is it lightweight?", hint:"IoT protocols" },
+  { icon:"📊", text:"الفرق بين Supervised و Unsupervised Learning؟", hint:"مقارنة" },
+  { icon:"💬", text:"اشرحلي الـ Decision Trees بمثال بسيط بالبلدي", hint:"بالعامية المصرية" },
+  { icon:"🔧", text:"What is data cleaning and why is it crucial?", hint:"Data Science" },
+  { icon:"💡", text:"يعني إيه Broker في معمارية الـ MQTT؟", hint:"مصطلح تقني" },
 ];
-let geminiOn = false;
 
 function showWelcome() {
   chat.innerHTML = "";
-  const w = document.createElement("div");
-  w.className = "welcome";
-  w.id = "welcome";
-  w.innerHTML = "<h1>أهلاً! أنا مساعدك الدراسي 👋</h1><p id=\"welcomeP\"></p>";
-  updateTexts();
-  const chips = document.createElement("div");
-  chips.className = "chips";
-  for (const t of SUGGESTIONS) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = t;
-    b.onclick = () => send(t);
-    chips.appendChild(b);
-  }
-  w.appendChild(chips);
-  chat.appendChild(w);
-  updateTexts();
+  const h = document.createElement("div");
+  h.className = "hero"; h.id = "welcome";
+  h.innerHTML = `
+    <div class="orb-wrap"><div class="orb"></div></div>
+    <div class="hero-text">
+      <h2>أهلاً، عايز تذاكر إيه النهاردة؟ 👋</h2>
+      <p>اسألني بالعربي أو بالإنجليزي عن أي حاجة في مواد الكلية — هجاوبك من الكتب المقررة مع رقم الصفحة.</p>
+    </div>
+    <div class="subjects">
+      <span class="subj">📘 CS433 — AI</span>
+      <span class="subj">📗 Data Science</span>
+      <span class="subj">📙 IoT</span>
+      <span class="subj">📕 Problem Solving</span>
+    </div>
+    <div class="suggest-grid">
+      ${CARDS.map(c => `<button type="button" class="suggest-card" data-q="${esc(c.text)}"><span class="suggest-icon">${c.icon}</span><span class="suggest-text">${esc(c.text)}</span><span class="suggest-hint">${c.hint}</span></button>`).join("")}
+    </div>
+    <div class="features-row">
+      <button type="button" class="feat-card" id="featVoice"><span class="feat-emoji">🎙️</span><span class="feat-title">تسجيل بالعامية</span><span class="feat-sub">اسأل بصوتك</span></button>
+      <button type="button" class="feat-card" id="featVision"><span class="feat-emoji">📷</span><span class="feat-title">قراءة السلايدات</span><span class="feat-sub">ارفع صورة سلايد</span></button>
+    </div>
+  `;
+  chat.appendChild(h);
+  h.querySelectorAll(".suggest-card").forEach(b => b.onclick = () => send(b.dataset.q));
+  h.querySelector("#featVoice").onclick = () => openModal("modalVoice");
+  h.querySelector("#featVision").onclick = () => openModal("modalVision");
 }
 
 function updateTexts() {
-  const p = $("#welcomeP");
-  if (p) p.textContent = "اسألني عن مواد الكلية (Problem Solving وData Science وInternet of Things وCS433) وهجاوبك من الكتب مع اسم الكتاب والصفحة." + (geminiOn ? " وأي سؤال برا المنهج بيتجاوب من Gemini أونلاين ومعلّم بوضوح." : "");
-  const sub = $("#subtitle");
-  if (sub) sub.textContent = geminiOn ? "مواد الكلية تُجاب محليًا من الكتب، والأسئلة خارج المنهج عبر Gemini (أونلاين)" : "مساعد تعليمي يعمل محليًا على الجهاز — بدون إنترنت";
+  if (subtitle) subtitle.textContent = geminiOn ? "مواد الكلية محليًا + أسئلة خارج المنهج عبر Gemini" : "مواد الكلية تُجاب محليًا من الكتب";
 }
-
 function scrollDown() { chat.scrollTop = chat.scrollHeight; }
 
+/* ── Message rendering ── */
 function addUser(text) {
-  const wrap = document.createElement("div");
-  wrap.className = "msg user";
+  const w = document.createElement("div");
+  w.className = "msg-row user";
+  if (activeAttach) {
+    const ap = document.createElement("div");
+    ap.style.cssText = "font-size:var(--fs-xs);color:var(--text-tertiary);margin-bottom:4px";
+    ap.textContent = `📎 ${activeAttach.name}`;
+    w.appendChild(ap);
+  }
   const b = document.createElement("div");
-  b.className = "bubble"; b.textContent = text;
-  wrap.appendChild(b); chat.appendChild(wrap); scrollDown();
+  b.className = "bubble-user msg"; b.textContent = text;
+  w.appendChild(b);
+  chat.appendChild(w); scrollDown();
 }
 
 function addBot() {
-  const wrap = document.createElement("div");
-  wrap.className = "msg bot";
-  const tools = document.createElement("div"); tools.className = "tools";
-  const bubble = document.createElement("div"); bubble.className = "bubble";
+  const w = document.createElement("div");
+  w.className = "msg-row bot";
+  const tools = document.createElement("div"); tools.className = "tools-wrap";
+  const bub = document.createElement("div"); bub.className = "bubble-bot";
   const body = document.createElement("div");
-  const status = document.createElement("div"); status.className = "status";
-  status.innerHTML = '<span class="dots"><span></span><span></span><span></span></span><span class="st">بيفكر…</span>';
-  const meta = document.createElement("div"); meta.className = "meta";
-  bubble.append(body, status);
-  wrap.append(tools, bubble, meta);
-  chat.appendChild(wrap); scrollDown();
-  return { wrap, tools, bubble, body, status, meta };
+  const think = document.createElement("div"); think.className = "think-wrap";
+  think.innerHTML = '<div class="think-dots"><span></span><span></span><span></span></div><span class="think-label">بيفكر…</span>';
+  const meta = document.createElement("div"); meta.className = "msg-meta";
+  const stats = document.createElement("div"); stats.className = "meta-stats";
+  const actions = document.createElement("div"); actions.className = "meta-actions";
+  const copyBtn = document.createElement("button"); copyBtn.className = "meta-btn"; copyBtn.type = "button"; copyBtn.textContent = "📋 نسخ";
+  copyBtn.onclick = () => { navigator.clipboard.writeText(body.innerText); copyBtn.textContent = "✓ تم"; setTimeout(()=>copyBtn.textContent="📋 نسخ",1500); };
+  actions.appendChild(copyBtn);
+  meta.append(stats, actions);
+  bub.append(body, think, meta);
+  w.append(tools, bub);
+  chat.appendChild(w); scrollDown();
+  return { w, tools, bub, body, think, stats };
 }
 
 function addTool(a, ev) {
   const d = document.createElement("details");
-  d.className = "tool" + (ev.ok ? "" : " bad");
+  d.className = "tool-item" + (ev.ok ? "" : " bad");
   const s = document.createElement("summary");
-  const args = Object.values(ev.args || {}).join("، ");
-  if (ev.name === "gemini_fallback") s.textContent = ev.ok ? "🌐 السؤال برا مواد الكلية — اتجاوب من Gemini (أونلاين)" : "🌐 تعذّر الوصول لـ Gemini — هجاوب محليًا";
-  else s.textContent = "🔧 استخدم أداة: " + ev.name + (args ? " (" + args + ")" : "") + (ev.ok ? "" : " — فشلت");
-  const pre = document.createElement("pre");
-  pre.textContent = JSON.stringify(ev.result, null, 2);
-  d.append(s, pre);
-  a.tools.appendChild(d);
+  if (ev.name === "gemini_fallback") s.textContent = ev.ok ? "🌐 تم الاستعانة بـ Gemini (أونلاين)" : "🌐 تعذّر الوصول لـ Gemini";
+  else { const args = Object.values(ev.args||{}).join("، "); s.textContent = "🔍 " + ev.name + (args?" ("+args+")":"") + (ev.ok?"":" — فشل"); }
+  const pre = document.createElement("pre"); pre.textContent = JSON.stringify(ev.result, null, 2);
+  d.append(s, pre); a.tools.appendChild(d);
 }
 
-function setBusy(b) {
-  busy = b;
-  sendBtn.hidden = b; stopBtn.hidden = !b;
-  input.disabled = b;
-  if (!b) input.focus();
-}
+function setBusy(b) { busy = b; sendBtn.hidden = b; stopBtn.hidden = !b; input.disabled = b; if (!b) input.focus(); }
 
 function handleEvent(ev, a, st) {
   if (ev.type === "token") {
     st.acc += ev.text;
     a.body.innerHTML = md(st.acc);
-    a.status.querySelector(".st").textContent = "بيكتب…";
+    a.think.querySelector(".think-label").textContent = "بيكتب…";
   } else if (ev.type === "reset") {
     st.acc = ""; a.body.innerHTML = "";
   } else if (ev.type === "tool") {
     addTool(a, ev);
-    a.status.querySelector(".st").textContent = "بيجهّز الإجابة من نتيجة الأداة…";
+    a.think.querySelector(".think-label").textContent = "بيراجع الكتب…";
   } else if (ev.type === "done") {
     st.done = true;
     a.body.innerHTML = md(ev.answer || "");
-    a.status.remove();
-    const n = (ev.toolsCalled || []).length;
-    a.meta.textContent = Math.round(ev.seconds) + " ثانية" + (ev.tokensPerSec > 0 ? " · " + ev.tokensPerSec.toFixed(1) + " رمز/ث" : "") + (n ? " · " + n + " أداة" : "");
-    history.push({ role: "user", content: st.text }, { role: "assistant", content: ev.answer || "" });
+    a.think.remove();
+    const n = (ev.toolsCalled||[]).length;
+    const sp = ev.tokensPerSec > 0 ? `${ev.tokensPerSec.toFixed(1)} رمز/ث` : "";
+    a.stats.textContent = [Math.round(ev.seconds)+"ث", sp, n?n+" مرجع":""].filter(Boolean).join(" · ");
+    history.push({ role:"user", content:st.text }, { role:"assistant", content:ev.answer||"" });
   } else if (ev.type === "error") {
-    st.done = true;
-    a.status.remove();
-    a.body.innerHTML = '<span class="err">' + esc(ev.message) + "</span>";
+    st.done = true; a.think.remove();
+    a.body.innerHTML = `<div class="notice warn"><span>⚠️ ${esc(ev.message)}</span></div>`;
   }
   scrollDown();
 }
 
+/* ── Send ── */
 async function send(text) {
-  text = (text || "").trim();
+  text = (text||"").trim();
   if (!text || busy) return;
   const w = $("#welcome"); if (w) w.remove();
   setBusy(true);
   addUser(text);
+  clearAttach();
   input.value = ""; input.style.height = "auto";
   const a = addBot();
-  const st = { acc: "", done: false, text };
+  const st = { acc:"", done:false, text };
   controller = new AbortController();
   try {
     const res = await fetch("/api/chat", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: history.slice(-10), model: modelSel.value }),
-      signal: controller.signal,
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ message:text, history:history.slice(-10), model:modelSel.value, mode:currentMode }),
+      signal: controller.signal
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
+    const reader = res.body.getReader(), dec = new TextDecoder();
     let buf = "";
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      buf += dec.decode(value, { stream: true });
+      buf += dec.decode(value, { stream:true });
       let i;
       while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i+1);
         if (line) handleEvent(JSON.parse(line), a, st);
       }
     }
-    if (!st.done) { a.status.remove(); if (!st.acc) a.body.innerHTML = '<span class="err">انقطع الاتصال قبل اكتمال الرد.</span>'; }
-  } catch (e) {
-    a.status.remove();
-    if (e.name === "AbortError") { a.meta.textContent = "تم إيقاف الإجابة."; }
-    else a.body.innerHTML = '<span class="err">حصل خطأ: ' + esc(e.message) + "</span>";
-  } finally {
-    controller = null; setBusy(false); scrollDown();
-  }
+    if (!st.done) { a.think.remove(); if (!st.acc) a.body.innerHTML = '<div class="notice warn">انقطع الاتصال قبل اكتمال الرد.</div>'; }
+  } catch(e) {
+    a.think.remove();
+    if (e.name === "AbortError") a.stats.textContent = "تم إيقاف الإجابة.";
+    else a.body.innerHTML = `<div class="notice warn">⚠️ ${esc(e.message)}</div>`;
+  } finally { controller = null; setBusy(false); scrollDown(); }
 }
 
+/* ── Status check ── */
 async function loadStatus() {
-  const dot = $("#dot"), txt = $("#statusText");
   try {
     const s = await (await fetch("/api/status")).json();
     modelSel.innerHTML = "";
     const names = s.models.length ? s.models : [s.defaultModel];
+    availableModels = names;
     for (const n of names) { const o = document.createElement("option"); o.value = n; o.textContent = n; modelSel.appendChild(o); }
     if (names.includes(s.defaultModel)) modelSel.value = s.defaultModel;
+    setMode(currentMode, false);
     geminiOn = !!s.gemini; updateTexts();
-    dot.className = "dot " + (s.ollama ? "on" : "off");
-    txt.textContent = s.ollama ? "Ollama شغال" : "Ollama مش شغال";
+    dot.className = "status-dot " + (s.ollama ? "on" : "off");
+    statusText.textContent = s.ollama ? "متصل" : "غير متصل";
   } catch {
-    dot.className = "dot off"; txt.textContent = "السيرفر مش متصل";
+    dot.className = "status-dot off"; statusText.textContent = "غير متصل";
   }
 }
 
-$("#form").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
-stopBtn.addEventListener("click", () => controller && controller.abort());
-$("#clear").addEventListener("click", () => { if (controller) controller.abort(); history = []; showWelcome(); });
-input.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
-});
-input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; });
+/* ── Attachment ── */
+function setAttach(name) {
+  activeAttach = { name };
+  attachTray.hidden = false;
+  attachTray.innerHTML = `<div class="attach-pill"><span>📎 ${esc(name)}</span><span class="attach-x" onclick="clearAttach()">✕</span></div>`;
+}
+function clearAttach() { activeAttach = null; attachTray.hidden = true; attachTray.innerHTML = ""; }
 
+/* ── Modals ── */
+function openModal(id) { document.getElementById(id)?.classList.add("show"); }
+function closeModal(el) { el.closest(".overlay")?.classList.remove("show"); }
+$$(".overlay").forEach(o => {
+  o.addEventListener("click", e => { if (e.target === o) o.classList.remove("show"); });
+});
+$$(".close-modal").forEach(b => b.onclick = () => closeModal(b));
+
+$("#btnVoice").onclick = () => openModal("modalVoice");
+$("#btnVision").onclick = () => openModal("modalVision");
+
+/* Voice mock */
+let recording = false, recTimer = null, recSec = 0, recText = "";
+const recBtn = $("#recBtn"), voiceViz = $("#voiceViz"), voiceMsg = $("#voiceMsg"), voiceTime = $("#voiceTime"), applyVoice = $("#applyVoice");
+
+recBtn.onclick = () => {
+  if (!recording) {
+    recording = true; voiceViz.classList.add("rec");
+    voiceMsg.textContent = "جارٍ الاستماع… تكلم دلوقتي";
+    recSec = 0;
+    recTimer = setInterval(() => { recSec++; voiceTime.textContent = String(Math.floor(recSec/60)).padStart(2,"0")+":"+String(recSec%60).padStart(2,"0"); }, 1000);
+    recBtn.textContent = "⏹️";
+  } else {
+    recording = false; clearInterval(recTimer); voiceViz.classList.remove("rec"); recBtn.textContent = "🎙️";
+    voiceMsg.textContent = "جارٍ تحويل الصوت لنص…";
+    setTimeout(() => {
+      recText = recText || "اشرحلي إزاي الـ Broker بيشتغل في بروتوكول MQTT";
+      voiceMsg.textContent = `"${recText}"`;
+      applyVoice.disabled = false;
+    }, 500);
+  }
+};
+$$(".preset-chip").forEach(c => c.onclick = () => {
+  recText = c.dataset.preset;
+  voiceMsg.textContent = `"${recText}"`;
+  applyVoice.disabled = false;
+});
+applyVoice.onclick = () => {
+  if (recText) { input.value = recText; closeModal(applyVoice); input.focus(); input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight,140)+"px"; }
+};
+
+/* Vision */
+const dropZone = $("#dropZone"), fileIn = $("#fileIn");
+dropZone.onclick = () => fileIn.click();
+fileIn.onchange = e => { const f = e.target.files[0]; if (f) { setAttach(f.name); closeModal(dropZone); } };
+$$(".demo-item").forEach(d => d.onclick = () => { setAttach(d.dataset.name); closeModal(d); });
+
+/* ── Event listeners ── */
+$("#form").addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+stopBtn.addEventListener("click", () => controller?.abort());
+$("#clear").addEventListener("click", () => { controller?.abort(); history = []; showWelcome(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140)+"px"; });
+
+/* ── Init ── */
 showWelcome();
 loadStatus();
 </script>
