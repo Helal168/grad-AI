@@ -1,0 +1,5 @@
+المحاضرة الخامسة: Sorting
+الـ Bubble Sort بطيء O(n^2)
+الـ Merge Sort أسرع O(nlogn)
+الدكتور قال الكويز يوم الثلاثاء
+مهم: اذاكر الـ Recursion كويس

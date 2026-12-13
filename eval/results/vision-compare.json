@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-11-30T18:45:02.855Z",
+  "testsetDir": "E:\\gradAI\\agent\\eval\\vision-testset",
+  "runs": [
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 85.5,
+        "meanWordF1": 82.6,
+        "meanChar3Dice": 85,
+        "meanEnglishRecall": 100,
+        "meanLatencyMs": 19770,
+        "maxNodeRssMB": 143,
+        "maxOllamaProcMB": 54,
+        "maxSysUsedMB": 7450
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 23586,
+          "resizeMs": 1884,
+          "inferMs": 21678,
+          "ram": {
+            "nodeRssMB": 134,
+            "nodeHeapMB": 8,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 7400,
+            "sysFreeMB": 738,
+            "ollamaProcessMB": 54,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 98.9,
+            "wordF1": 98.6,
+            "char3Dice": 98.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏",
+          "rawText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏"
+        },
+        {
+          "file": "img02_notes.png",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 16414,
+          "resizeMs": 349,
+          "inferMs": 16057,
+          "ram": {
+            "nodeRssMB": 140,
+            "nodeHeapMB": 10,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 7450,
+            "sysFreeMB": 688,
+            "ollamaProcessMB": 52,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 96.5,
+            "wordF1": 95.5,
+            "char3Dice": 96.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 19310,
+          "resizeMs": 1296,
+          "inferMs": 18003,
+          "ram": {
+            "nodeRssMB": 143,
+            "nodeHeapMB": 11,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 7314,
+            "sysFreeMB": 824,
+            "ollamaProcessMB": null,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 61,
+            "wordF1": 53.8,
+            "char3Dice": 59.1,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ال اد ‎Sorting‏\n\n0)072(- ‏بطي‎ Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n‏الكوير يوم الثلاناء‎ JB cy\nowsS Recursion ‏مهم: اذاكر ال‎",
+          "rawText": "ال اد ‎Sorting‏\n\n0)072(- ‏بطي‎ Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n‏الكوير يوم الثلاناء‎ JB cy\nowsS Recursion ‏مهم: اذاكر ال‎"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "label": "qwen3.5:2b",
+        "engine": "ollama",
+        "model": "qwen3.5:2b",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 54,
+        "meanWordF1": 46.9,
+        "meanChar3Dice": 50,
+        "meanEnglishRecall": 100,
+        "meanLatencyMs": 135593,
+        "maxNodeRssMB": 22,
+        "maxOllamaProcMB": 2053,
+        "maxSysUsedMB": 7736
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 125537,
+          "resizeMs": 1107,
+          "inferMs": 121654,
+          "ram": {
+            "nodeRssMB": 13,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 7736,
+            "sysFreeMB": 402,
+            "ollamaProcessMB": 1967,
+            "ollamaModels": [
+              {
+                "name": "qwen3.5:2b",
+                "sizeMB": 2260,
+                "vramMB": 0
+              }
+            ]
+          },
+          "metrics": {
+            "score": 11.1,
+            "wordF1": 0,
+            "char3Dice": 0,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "تانابيل لكايه Queue و Stack: LIFO ماطنب لغتشييب Stack لا • FIFO ماطنب لغتشييب Queue لا • Stack لا رخآ يف رصنع فيضبت push ةيلمع • Queue لا نم رصنع لوأ ليشتب dequeue ةيلمع Data Structures - Section 3",
+          "cleanedText": "",
+          "rawText": ""
+        },
+        {
+          "file": "img02_notes.png",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 124518,
+          "resizeMs": 736,
+          "inferMs": 121859,
+          "ram": {
+            "nodeRssMB": 22,
+            "nodeHeapMB": 13,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 7460,
+            "sysFreeMB": 678,
+            "ollamaProcessMB": 2053,
+            "ollamaModels": [
+              {
+                "name": "qwen3.5:2b",
+                "sizeMB": 2260,
+                "vramMB": 0
+              }
+            ]
+          },
+          "metrics": {
+            "score": 61.4,
+            "wordF1": 50.5,
+            "char3Dice": 64.4,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "- Database المصطلح الرابع",
+          "cleanedText": "- Primary Key لا يميز كل صف عن الثاني\n- Foreign Key لا يربط جدولين بيس\n- Normalization لا تقبل التكرار في الداتا\n- 1NF ينعي ميق شيفم متكررة أول خطوة\n- SELECT رم أ mer SQL لا بيحبي البيانات\n- الأحمال النهائي يوم واحد الأحدا الجاي",
+          "rawText": "- Primary Key لا يميز كل صف عن الثاني\n- Foreign Key لا يربط جدولين بيس\n- Normalization لا تقبل التكرار في الداتا\n- 1NF ينعي ميق شيفم متكررة أول خطوة\n- SELECT رم أ mer SQL لا بيحبي البيانات\n- الأحمال النهائي يوم واحد الأحدا الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 156724,
+          "resizeMs": 894,
+          "inferMs": 148091,
+          "ram": {
+            "nodeRssMB": 7,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 5798,
+            "sysFreeMB": 2340,
+            "ollamaProcessMB": null,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 89.5,
+            "wordF1": 90.2,
+            "char3Dice": 85.5,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "Sorting algorithms comparison between Bubble Sort, Merge Sort, and Recursion in Arabic and English",
+          "cleanedText": "Sorting :\nالمحاضرة الخامسة\n\nO(n^2) بطيء Sort Bubble\nالـ\n\nO(nlogn) أسرع Sort Merge\nالـ\n\nالدكتور قال الكويز يوم الثلاثاء\n\nمهم: اذكار الكويس Recursion",
+          "rawText": "Sorting :\nالمحاضرة الخامسة\n\nO(n^2) بطيء Sort Bubble\nالـ\n\nO(nlogn) أسرع Sort Merge\nالـ\n\nالدكتور قال الكويز يوم الثلاثاء\n\nمهم: اذكار الكويس Recursion"
+        }
+      ]
+    }
+  ]
+}

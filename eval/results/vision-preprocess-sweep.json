@@ -1,0 +1,1011 @@
+{
+  "generatedAt": "2026-11-30T19:11:33.985Z",
+  "testsetDir": "E:\\gradAI\\agent\\eval\\vision-testset",
+  "modes": [
+    "none",
+    "gray",
+    "gray-contrast",
+    "gray-threshold",
+    "upscale-gray-contrast"
+  ],
+  "rows": [
+    {
+      "image": "img01_slide.png",
+      "mode": "none",
+      "score": 98.9,
+      "wordF1": 98.6,
+      "char3Gram": 98.9,
+      "englishRecall": 100,
+      "confidence": 91.78,
+      "latencySec": 7.35,
+      "latencyMs": 7348,
+      "resizeMs": 272,
+      "preprocessMs": 18,
+      "inferMs": 7040
+    },
+    {
+      "image": "img01_slide.png",
+      "mode": "gray",
+      "score": 98.9,
+      "wordF1": 98.6,
+      "char3Gram": 98.9,
+      "englishRecall": 100,
+      "confidence": 91.83,
+      "latencySec": 5.75,
+      "latencyMs": 5751,
+      "resizeMs": 284,
+      "preprocessMs": 161,
+      "inferMs": 5298
+    },
+    {
+      "image": "img01_slide.png",
+      "mode": "gray-contrast",
+      "score": 87.6,
+      "wordF1": 88,
+      "char3Gram": 83.6,
+      "englishRecall": 100,
+      "confidence": 86.42,
+      "latencySec": 4.92,
+      "latencyMs": 4921,
+      "resizeMs": 271,
+      "preprocessMs": 183,
+      "inferMs": 4460
+    },
+    {
+      "image": "img01_slide.png",
+      "mode": "gray-threshold",
+      "score": 94.3,
+      "wordF1": 93.2,
+      "char3Gram": 94.1,
+      "englishRecall": 100,
+      "confidence": 89.33,
+      "latencySec": 6.87,
+      "latencyMs": 6873,
+      "resizeMs": 316,
+      "preprocessMs": 196,
+      "inferMs": 6355
+    },
+    {
+      "image": "img01_slide.png",
+      "mode": "upscale-gray-contrast",
+      "score": 87.5,
+      "wordF1": 89.2,
+      "char3Gram": 81.7,
+      "englishRecall": 100,
+      "confidence": 88.5,
+      "latencySec": 6.5,
+      "latencyMs": 6501,
+      "resizeMs": 275,
+      "preprocessMs": 224,
+      "inferMs": 5997
+    },
+    {
+      "image": "img02_notes.png",
+      "mode": "none",
+      "score": 96.5,
+      "wordF1": 95.5,
+      "char3Gram": 96.9,
+      "englishRecall": 100,
+      "confidence": 92.39,
+      "latencySec": 8,
+      "latencyMs": 7995,
+      "resizeMs": 335,
+      "preprocessMs": 27,
+      "inferMs": 7623
+    },
+    {
+      "image": "img02_notes.png",
+      "mode": "gray",
+      "score": 94.3,
+      "wordF1": 93.2,
+      "char3Gram": 94.1,
+      "englishRecall": 100,
+      "confidence": 91.84,
+      "latencySec": 4.79,
+      "latencyMs": 4793,
+      "resizeMs": 286,
+      "preprocessMs": 174,
+      "inferMs": 4326
+    },
+    {
+      "image": "img02_notes.png",
+      "mode": "gray-contrast",
+      "score": 96.4,
+      "wordF1": 95.5,
+      "char3Gram": 96.7,
+      "englishRecall": 100,
+      "confidence": 92.7,
+      "latencySec": 6.27,
+      "latencyMs": 6268,
+      "resizeMs": 275,
+      "preprocessMs": 193,
+      "inferMs": 5793
+    },
+    {
+      "image": "img02_notes.png",
+      "mode": "gray-threshold",
+      "score": 94.4,
+      "wordF1": 93.2,
+      "char3Gram": 94.3,
+      "englishRecall": 100,
+      "confidence": 91.95,
+      "latencySec": 5.8,
+      "latencyMs": 5805,
+      "resizeMs": 278,
+      "preprocessMs": 209,
+      "inferMs": 5310
+    },
+    {
+      "image": "img02_notes.png",
+      "mode": "upscale-gray-contrast",
+      "score": 94,
+      "wordF1": 93.2,
+      "char3Gram": 93.3,
+      "englishRecall": 100,
+      "confidence": 91.61,
+      "latencySec": 9.02,
+      "latencyMs": 9017,
+      "resizeMs": 278,
+      "preprocessMs": 281,
+      "inferMs": 8453
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "mode": "none",
+      "score": 61,
+      "wordF1": 53.8,
+      "char3Gram": 59.1,
+      "englishRecall": 100,
+      "confidence": 63.91,
+      "latencySec": 8.96,
+      "latencyMs": 8956,
+      "resizeMs": 338,
+      "preprocessMs": 18,
+      "inferMs": 8590
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "mode": "gray",
+      "score": 68.8,
+      "wordF1": 65.4,
+      "char3Gram": 64.3,
+      "englishRecall": 100,
+      "confidence": 66,
+      "latencySec": 4.55,
+      "latencyMs": 4551,
+      "resizeMs": 349,
+      "preprocessMs": 226,
+      "inferMs": 3970
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "mode": "gray-contrast",
+      "score": 93,
+      "wordF1": 92.3,
+      "char3Gram": 91.9,
+      "englishRecall": 100,
+      "confidence": 82.09,
+      "latencySec": 5.84,
+      "latencyMs": 5837,
+      "resizeMs": 346,
+      "preprocessMs": 195,
+      "inferMs": 5291
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "mode": "gray-threshold",
+      "score": 78.6,
+      "wordF1": 78.4,
+      "char3Gram": 77.4,
+      "englishRecall": 83.3,
+      "confidence": 77.7,
+      "latencySec": 5.89,
+      "latencyMs": 5891,
+      "resizeMs": 336,
+      "preprocessMs": 198,
+      "inferMs": 5350
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "mode": "upscale-gray-contrast",
+      "score": 92.9,
+      "wordF1": 92.3,
+      "char3Gram": 91.5,
+      "englishRecall": 100,
+      "confidence": 83.13,
+      "latencySec": 6.13,
+      "latencyMs": 6132,
+      "resizeMs": 329,
+      "preprocessMs": 298,
+      "inferMs": 5499
+    }
+  ],
+  "modeSummaries": [
+    {
+      "mode": "none",
+      "count": 3,
+      "scoredCount": 3,
+      "meanScore": 85.5,
+      "meanWordF1": 82.6,
+      "meanChar3Gram": 85,
+      "meanEnglishRecall": 100,
+      "meanConfidence": 82.69,
+      "meanLatencyMs": 8099.7,
+      "meanLatencySec": 8.1,
+      "maxNodeRssMB": 141,
+      "maxSysUsedMB": 6612
+    },
+    {
+      "mode": "gray",
+      "count": 3,
+      "scoredCount": 3,
+      "meanScore": 87.3,
+      "meanWordF1": 85.7,
+      "meanChar3Gram": 85.8,
+      "meanEnglishRecall": 100,
+      "meanConfidence": 83.22,
+      "meanLatencyMs": 5031.7,
+      "meanLatencySec": 5.03,
+      "maxNodeRssMB": 145,
+      "maxSysUsedMB": 6628
+    },
+    {
+      "mode": "gray-contrast",
+      "count": 3,
+      "scoredCount": 3,
+      "meanScore": 92.3,
+      "meanWordF1": 91.9,
+      "meanChar3Gram": 90.7,
+      "meanEnglishRecall": 100,
+      "meanConfidence": 87.07,
+      "meanLatencyMs": 5675.3,
+      "meanLatencySec": 5.68,
+      "maxNodeRssMB": 146,
+      "maxSysUsedMB": 6716
+    },
+    {
+      "mode": "gray-threshold",
+      "count": 3,
+      "scoredCount": 3,
+      "meanScore": 89.1,
+      "meanWordF1": 88.3,
+      "meanChar3Gram": 88.6,
+      "meanEnglishRecall": 94.4,
+      "meanConfidence": 86.33,
+      "meanLatencyMs": 6189.7,
+      "meanLatencySec": 6.19,
+      "maxNodeRssMB": 144,
+      "maxSysUsedMB": 6551
+    },
+    {
+      "mode": "upscale-gray-contrast",
+      "count": 3,
+      "scoredCount": 3,
+      "meanScore": 91.5,
+      "meanWordF1": 91.6,
+      "meanChar3Gram": 88.8,
+      "meanEnglishRecall": 100,
+      "meanConfidence": 87.75,
+      "meanLatencyMs": 7216.7,
+      "meanLatencySec": 7.22,
+      "maxNodeRssMB": 170,
+      "maxSysUsedMB": 6577
+    }
+  ],
+  "bestPerImage": [
+    {
+      "image": "img01_slide.png",
+      "bestMode": "gray",
+      "tiedModes": [
+        "none",
+        "gray"
+      ],
+      "score": 98.9,
+      "wordF1": 98.6,
+      "char3Gram": 98.9,
+      "confidence": 91.83,
+      "latencySec": 5.75
+    },
+    {
+      "image": "img02_notes.png",
+      "bestMode": "none",
+      "tiedModes": [
+        "none"
+      ],
+      "score": 96.5,
+      "wordF1": 95.5,
+      "char3Gram": 96.9,
+      "confidence": 92.39,
+      "latencySec": 8
+    },
+    {
+      "image": "img03_handwritten_sim.png",
+      "bestMode": "gray-contrast",
+      "tiedModes": [
+        "gray-contrast"
+      ],
+      "score": 93,
+      "wordF1": 92.3,
+      "char3Gram": 91.9,
+      "confidence": 82.09,
+      "latencySec": 5.84
+    }
+  ],
+  "bestOverall": {
+    "mode": "gray-contrast",
+    "meanScore": 92.3,
+    "meanWordF1": 91.9,
+    "meanChar3Gram": 90.7,
+    "meanConfidence": 87.07,
+    "meanLatencySec": 5.68,
+    "perImageConfidences": [
+      {
+        "image": "img01_slide.png",
+        "score": 87.6,
+        "confidence": 86.42
+      },
+      {
+        "image": "img02_notes.png",
+        "score": 96.4,
+        "confidence": 92.7
+      },
+      {
+        "image": "img03_handwritten_sim.png",
+        "score": 93,
+        "confidence": 82.09
+      }
+    ]
+  },
+  "runs": [
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)[none]",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "preprocess": "none",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 85.5,
+        "meanWordF1": 82.6,
+        "meanChar3Dice": 85,
+        "meanEnglishRecall": 100,
+        "meanConfidence": 82.69,
+        "meanLatencyMs": 8099.7,
+        "meanLatencySec": 8.1,
+        "maxNodeRssMB": 141,
+        "maxOllamaProcMB": 23,
+        "maxSysUsedMB": 6612
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "preprocess": "none",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 7348,
+          "latencySec": 7.35,
+          "resizeMs": 272,
+          "preprocessMs": 18,
+          "inferMs": 7040,
+          "confidence": 91.78,
+          "ram": {
+            "nodeRssMB": 131,
+            "nodeHeapMB": 10,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6480,
+            "sysFreeMB": 1658,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 98.9,
+            "wordF1": 98.6,
+            "char3Dice": 98.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏",
+          "rawText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏"
+        },
+        {
+          "file": "img02_notes.png",
+          "preprocess": "none",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 7995,
+          "latencySec": 8,
+          "resizeMs": 335,
+          "preprocessMs": 27,
+          "inferMs": 7623,
+          "confidence": 92.39,
+          "ram": {
+            "nodeRssMB": 132,
+            "nodeHeapMB": 9,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6574,
+            "sysFreeMB": 1564,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 96.5,
+            "wordF1": 95.5,
+            "char3Dice": 96.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "preprocess": "none",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 8956,
+          "latencySec": 8.96,
+          "resizeMs": 338,
+          "preprocessMs": 18,
+          "inferMs": 8590,
+          "confidence": 63.91,
+          "ram": {
+            "nodeRssMB": 141,
+            "nodeHeapMB": 11,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6612,
+            "sysFreeMB": 1526,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 61,
+            "wordF1": 53.8,
+            "char3Dice": 59.1,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ال اد ‎Sorting‏\n\n0)072(- ‏بطي‎ Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n‏الكوير يوم الثلاناء‎ JB cy\nowsS Recursion ‏مهم: اذاكر ال‎",
+          "rawText": "ال اد ‎Sorting‏\n\n0)072(- ‏بطي‎ Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n‏الكوير يوم الثلاناء‎ JB cy\nowsS Recursion ‏مهم: اذاكر ال‎"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)[gray]",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "preprocess": "gray",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 87.3,
+        "meanWordF1": 85.7,
+        "meanChar3Dice": 85.8,
+        "meanEnglishRecall": 100,
+        "meanConfidence": 83.22,
+        "meanLatencyMs": 5031.7,
+        "meanLatencySec": 5.03,
+        "maxNodeRssMB": 145,
+        "maxOllamaProcMB": 24,
+        "maxSysUsedMB": 6628
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "preprocess": "gray",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 5751,
+          "latencySec": 5.75,
+          "resizeMs": 284,
+          "preprocessMs": 161,
+          "inferMs": 5298,
+          "confidence": 91.83,
+          "ram": {
+            "nodeRssMB": 139,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6614,
+            "sysFreeMB": 1524,
+            "ollamaProcessMB": 24,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 98.9,
+            "wordF1": 98.6,
+            "char3Dice": 98.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏",
+          "rawText": "هياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‏* عملية ‎push‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏"
+        },
+        {
+          "file": "img02_notes.png",
+          "preprocess": "gray",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 4793,
+          "latencySec": 4.79,
+          "resizeMs": 286,
+          "preprocessMs": 174,
+          "inferMs": 4326,
+          "confidence": 91.84,
+          "ram": {
+            "nodeRssMB": 143,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6628,
+            "sysFreeMB": 1510,
+            "ollamaProcessMB": 24,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 94.3,
+            "wordF1": 93.2,
+            "char3Dice": 94.1,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن ‎wll‏\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن ‎wll‏\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jo‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "preprocess": "gray",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 4551,
+          "latencySec": 4.55,
+          "resizeMs": 349,
+          "preprocessMs": 226,
+          "inferMs": 3970,
+          "confidence": 66,
+          "ram": {
+            "nodeRssMB": 145,
+            "nodeHeapMB": 13,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6607,
+            "sysFreeMB": 1531,
+            "ollamaProcessMB": 24,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 68.8,
+            "wordF1": 65.4,
+            "char3Dice": 64.3,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "Sorting ‏اد‎ ab\nO(n\"2) uu Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n\n‎sy‏ قال الكوير يوم الثلاناء\nمهم: اذاكر ال ‎owsS Recursion‏",
+          "rawText": "Sorting ‏اد‎ ab\nO(n\"2) uu Sort Bubble Ji\nO(nlogn) ‏أسرع‎ Sort Merge JI\n\n‎sy‏ قال الكوير يوم الثلاناء\nمهم: اذاكر ال ‎owsS Recursion‏"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)[gray-contrast]",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "preprocess": "gray-contrast",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 92.3,
+        "meanWordF1": 91.9,
+        "meanChar3Dice": 90.7,
+        "meanEnglishRecall": 100,
+        "meanConfidence": 87.07,
+        "meanLatencyMs": 5675.3,
+        "meanLatencySec": 5.68,
+        "maxNodeRssMB": 146,
+        "maxOllamaProcMB": 23,
+        "maxSysUsedMB": 6716
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "preprocess": "gray-contrast",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 4921,
+          "latencySec": 4.92,
+          "resizeMs": 271,
+          "preprocessMs": 183,
+          "inferMs": 4460,
+          "confidence": 86.42,
+          "ram": {
+            "nodeRssMB": 141,
+            "nodeHeapMB": 13,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6618,
+            "sysFreeMB": 1520,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 87.6,
+            "wordF1": 88,
+            "char3Dice": 83.6,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "Queue g Stack ‏هياكل البيانات:‎\nLIFO play, ‏بيشتغل‎ Stack ‏ال‎ ٠\nFIFO ‏بيشتغل بنظام‎ Queue ‏ال‎ ٠\nStack ‏بتضيف عنصر في آخر ال‎ Push alas ©\nQueue ‏بتشيل أول عنصر من ال‎ dequeue ‏عملية‎ ٠\nData Structures - Section 3",
+          "rawText": "Queue g Stack ‏هياكل البيانات:‎\nLIFO play, ‏بيشتغل‎ Stack ‏ال‎ ٠\nFIFO ‏بيشتغل بنظام‎ Queue ‏ال‎ ٠\nStack ‏بتضيف عنصر في آخر ال‎ Push alas ©\nQueue ‏بتشيل أول عنصر من ال‎ dequeue ‏عملية‎ ٠\nData Structures - Section 3"
+        },
+        {
+          "file": "img02_notes.png",
+          "preprocess": "gray-contrast",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 6268,
+          "latencySec": 6.27,
+          "resizeMs": 275,
+          "preprocessMs": 193,
+          "inferMs": 5793,
+          "confidence": 92.7,
+          "ram": {
+            "nodeRssMB": 140,
+            "nodeHeapMB": 11,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6716,
+            "sysFreeMB": 1422,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 96.4,
+            "wordF1": 95.5,
+            "char3Dice": 96.7,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jol‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\n‎Jol‏ خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\n‏ال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\n‏الامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "preprocess": "gray-contrast",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 5837,
+          "latencySec": 5.84,
+          "resizeMs": 346,
+          "preprocessMs": 195,
+          "inferMs": 5291,
+          "confidence": 82.09,
+          "ram": {
+            "nodeRssMB": 146,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6575,
+            "sysFreeMB": 1563,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 93,
+            "wordF1": 92.3,
+            "char3Dice": 91.9,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)0*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس",
+          "rawText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)0*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)[gray-threshold]",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "preprocess": "gray-threshold",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 89.1,
+        "meanWordF1": 88.3,
+        "meanChar3Dice": 88.6,
+        "meanEnglishRecall": 94.4,
+        "meanConfidence": 86.33,
+        "meanLatencyMs": 6189.7,
+        "meanLatencySec": 6.19,
+        "maxNodeRssMB": 144,
+        "maxOllamaProcMB": 23,
+        "maxSysUsedMB": 6551
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "preprocess": "gray-threshold",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 6873,
+          "latencySec": 6.87,
+          "resizeMs": 316,
+          "preprocessMs": 196,
+          "inferMs": 6355,
+          "confidence": 89.33,
+          "ram": {
+            "nodeRssMB": 143,
+            "nodeHeapMB": 12,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6551,
+            "sysFreeMB": 1587,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 94.3,
+            "wordF1": 93.2,
+            "char3Dice": 94.1,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "هبياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‎PUSh alas *‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏",
+          "rawText": "هبياكل البيانات: ‎Stack‏ و ‎Queue‏\n‏* ال ‎Stack‏ بيشتغل بنظام ‎LIFO‏\n‏* ال ‎Queue‏ بيشتغل بنظام ‎FIFO‏\n‎PUSh alas *‏ بتضيف عنصر في آخر ال ‎Stack‏\n‎٠‏ عملية ‎dequeue‏ بتشيل أول عنصر من ال ‎Queue‏\n‎Data Structures - Section 3‏"
+        },
+        {
+          "file": "img02_notes.png",
+          "preprocess": "gray-threshold",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 5805,
+          "latencySec": 5.8,
+          "resizeMs": 278,
+          "preprocessMs": 209,
+          "inferMs": 5310,
+          "confidence": 91.95,
+          "ram": {
+            "nodeRssMB": 144,
+            "nodeHeapMB": 13,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6547,
+            "sysFreeMB": 1591,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 94.4,
+            "wordF1": 93.2,
+            "char3Dice": 94.3,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز ‎JS‏ صف عن ‎wll‏\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\nأول خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\nال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\nالامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز ‎JS‏ صف عن ‎wll‏\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Normalization‏ بتقلل التكرار في الداتا\n\nأول خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\nال ‎SQL‏ أمر ‎SELECT‏ بيجيب البيانات\n\nالامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "preprocess": "gray-threshold",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 5891,
+          "latencySec": 5.89,
+          "resizeMs": 336,
+          "preprocessMs": 198,
+          "inferMs": 5350,
+          "confidence": 77.7,
+          "ram": {
+            "nodeRssMB": 144,
+            "nodeHeapMB": 14,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6524,
+            "sysFreeMB": 1614,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 78.6,
+            "wordF1": 78.4,
+            "char3Dice": 77.4,
+            "englishRecall": 83.3,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "المحاضرة الخامسة: 500009\n\nال ‎Sort Bubble‏ بطيء (0)07*2\nال ‎Sort Merge‏ أسرع ‎Ofnlogn)‏\n‎gic‏ قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس",
+          "rawText": "المحاضرة الخامسة: 500009\n\nال ‎Sort Bubble‏ بطيء (0)07*2\nال ‎Sort Merge‏ أسرع ‎Ofnlogn)‏\n‎gic‏ قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "label": "tesseract.js(ara+eng)[upscale-gray-contrast]",
+        "engine": "tesseract",
+        "model": "tesseract",
+        "preprocess": "upscale-gray-contrast",
+        "count": 3,
+        "scoredCount": 3,
+        "meanScore": 91.5,
+        "meanWordF1": 91.6,
+        "meanChar3Dice": 88.8,
+        "meanEnglishRecall": 100,
+        "meanConfidence": 87.75,
+        "meanLatencyMs": 7216.7,
+        "meanLatencySec": 7.22,
+        "maxNodeRssMB": 170,
+        "maxOllamaProcMB": 23,
+        "maxSysUsedMB": 6577
+      },
+      "items": [
+        {
+          "file": "img01_slide.png",
+          "preprocess": "upscale-gray-contrast",
+          "dimensions": {
+            "originalWidth": 1280,
+            "originalHeight": 720,
+            "width": 1024,
+            "height": 576,
+            "scaledBytes": 82622
+          },
+          "latencyMs": 6501,
+          "latencySec": 6.5,
+          "resizeMs": 275,
+          "preprocessMs": 224,
+          "inferMs": 5997,
+          "confidence": 88.5,
+          "ram": {
+            "nodeRssMB": 155,
+            "nodeHeapMB": 14,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6502,
+            "sysFreeMB": 1636,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 87.5,
+            "wordF1": 89.2,
+            "char3Dice": 81.7,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "Queue ‏و‎ Stack ‏هياكل البيانات:‎\nLIFO ‏بيشتغل بنظام‎ Stack ‏ال‎ *\nFIFO play ‏بيشتغل‎ Queue ‏ال‎ ©\nStack ‏بتضيف عنصر في آخر ال‎ PUSh ‏عملية‎ ٠\nQueue ‏من ال‎ pais Jol ‏بتشيل‎ dequeue ‏عملية‎ ٠\nData Structures - Section 3",
+          "rawText": "Queue ‏و‎ Stack ‏هياكل البيانات:‎\nLIFO ‏بيشتغل بنظام‎ Stack ‏ال‎ *\nFIFO play ‏بيشتغل‎ Queue ‏ال‎ ©\nStack ‏بتضيف عنصر في آخر ال‎ PUSh ‏عملية‎ ٠\nQueue ‏من ال‎ pais Jol ‏بتشيل‎ dequeue ‏عملية‎ ٠\nData Structures - Section 3"
+        },
+        {
+          "file": "img02_notes.png",
+          "preprocess": "upscale-gray-contrast",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 91725
+          },
+          "latencyMs": 9017,
+          "latencySec": 9.02,
+          "resizeMs": 278,
+          "preprocessMs": 281,
+          "inferMs": 8453,
+          "confidence": 91.61,
+          "ram": {
+            "nodeRssMB": 168,
+            "nodeHeapMB": 14,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6513,
+            "sysFreeMB": 1625,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 94,
+            "wordF1": 93.2,
+            "char3Dice": 93.3,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Jaw Normalization‏ التكرار في الداتا\n\nأول خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\nال ‎SELECT Lol SQL‏ بيجيب البيانات\n\nالامتحان النهائي يوم الأحد الجاي",
+          "rawText": "ملخص ال ‎Database‏ - الفصل الرابع\nال ‎Primary Key‏ بيميز كل صف عن التاني\n\nال ‎Foreign Key‏ بيربط جدولين ببعض\n\nال ‎Jaw Normalization‏ التكرار في الداتا\n\nأول خطوة: ‎INF‏ يعني مفيش قيم متكررة\n\nال ‎SELECT Lol SQL‏ بيجيب البيانات\n\nالامتحان النهائي يوم الأحد الجاي"
+        },
+        {
+          "file": "img03_handwritten_sim.png",
+          "preprocess": "upscale-gray-contrast",
+          "dimensions": {
+            "originalWidth": 900,
+            "originalHeight": 1100,
+            "width": 838,
+            "height": 1024,
+            "scaledBytes": 535289
+          },
+          "latencyMs": 6132,
+          "latencySec": 6.13,
+          "resizeMs": 329,
+          "preprocessMs": 298,
+          "inferMs": 5499,
+          "confidence": 83.13,
+          "ram": {
+            "nodeRssMB": 170,
+            "nodeHeapMB": 11,
+            "sysTotalMB": 8138,
+            "sysUsedMB": 6577,
+            "sysFreeMB": 1561,
+            "ollamaProcessMB": 23,
+            "ollamaModels": []
+          },
+          "metrics": {
+            "score": 92.9,
+            "wordF1": 92.3,
+            "char3Dice": 91.5,
+            "englishRecall": 100,
+            "topicMatch": null
+          },
+          "topic": "",
+          "cleanedText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)07*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس",
+          "rawText": "المحاضرة الخامسة: ‎Sorting‏\n\nال ‎Sort Bubble‏ بطيء (0)07*2\nال ‎Sort Merge‏ أسرع ‎O(nlogn)‏\n‏الدكتور قال الكويز يوم الثلاثاء\nمهم: اذاكر ال ‎Recursion‏ كويس"
+        }
+      ]
+    }
+  ]
+}
