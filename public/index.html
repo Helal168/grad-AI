@@ -567,6 +567,8 @@ main:has(.hero) {
 }
 
 /* Citation card */
+blockquote { margin: 10px 0; padding: 8px 14px; border-inline-start: 3px solid #f5a623; background: rgba(245,166,35,.06); border-radius: 8px; }
+blockquote > :first-child { margin-top: 0; } blockquote > :last-child { margin-bottom: 0; }
 .cite-card {
   display: flex;
   align-items: center;
@@ -1266,9 +1268,13 @@ function inl(s) {
 }
 function md(text) {
   const lines = String(text).replace(/\r/g,"").split("\n");
-  let out = "", list = null, inCode = false, codeBuf = "";
+  let out = "", list = null, inCode = false, codeBuf = "", quote = null;
   const cl = () => { if (list) { out += "</"+list+">"; list = null; } };
+  const cq = () => { if (quote) { out += "<blockquote>" + md(quote.join("\n")) + "</blockquote>"; quote = null; } };
   for (const raw of lines) {
+    const q = !inCode && raw.match(/^\s*>\s?(.*)$/);
+    if (q) { cl(); (quote ??= []).push(q[1]); continue; }
+    cq();
     if (/^```/.test(raw)) {
       if (inCode) { out += "<pre><code>" + esc(codeBuf) + "</code></pre>"; codeBuf = ""; inCode = false; }
       else { cl(); inCode = true; }
@@ -1289,7 +1295,7 @@ function md(text) {
     else if (line.trim()==="") { cl(); }
     else { cl(); out+="<p>"+inl(line)+"</p>"; }
   }
-  cl();
+  cl(); cq();
   if (inCode) out += "<pre><code>" + esc(codeBuf) + "</code></pre>";
   return out;
 }

@@ -33,7 +33,24 @@ export function renderMarkdown(text) {
     }
   };
 
+  let quoteBuf = null; // lines of the current "> ..." blockquote
+  const closeQuote = () => {
+    if (quoteBuf) {
+      out += `<blockquote>${renderMarkdown(quoteBuf.join("\n"))}</blockquote>`;
+      quoteBuf = null;
+    }
+  };
+
   for (const raw of lines) {
+    // Blockquote: "> text" (also a bare ">" while streaming). Inner lines are rendered recursively.
+    const q = !inCode && raw.match(/^\s*>\s?(.*)$/);
+    if (q) {
+      closeList();
+      (quoteBuf ??= []).push(q[1]);
+      continue;
+    }
+    closeQuote();
+
     if (/^```/.test(raw)) {
       if (inCode) {
         out += `<pre><code>${escHtml(codeBuf)}</code></pre>`;
@@ -89,6 +106,7 @@ export function renderMarkdown(text) {
   }
 
   closeList();
+  closeQuote();
   if (inCode) {
     out += `<pre><code>${escHtml(codeBuf)}</code></pre>`;
   }

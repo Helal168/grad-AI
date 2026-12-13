@@ -32,6 +32,12 @@ const Composer = forwardRef(function Composer({
   busy,
   activeAttach,
   onClearAttach,
+  activePdfDocs = [],
+  totalPdfCount = 0,
+  ragScope = "uploaded",
+  onToggleRagScope,
+  onRemoveActivePdf,
+  onOpenPdfModal,
   onTranscript,
   onVisionResult,
   onVoiceStateChange,
@@ -386,7 +392,7 @@ const Composer = forwardRef(function Composer({
   return (
     <footer>
       <AnimatePresence>
-        {(activeAttach || isRecording || isTranscribing || visionLoading || voiceError || visionError) && (
+        {(activeAttach || activePdfDocs.length > 0 || isRecording || isTranscribing || visionLoading || voiceError || visionError) && (
           <motion.div
             className="attach-tray"
             initial={{ opacity: 0, y: 8, height: 0 }}
@@ -394,6 +400,39 @@ const Composer = forwardRef(function Composer({
             exit={{ opacity: 0, y: 6, height: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
+            {activePdfDocs.map((doc) => (
+              <div key={doc.id} className="attach-pill pdf-active-pill">
+                <button
+                  type="button"
+                  className="pdf-pill-link"
+                  title="عرض الصفحات وشرح الرسومات"
+                  onClick={() => onOpenPdfModal?.({ docId: doc.id, page: 1 })}
+                >
+                  <span>📄 {doc.title || doc.filename}</span>
+                  <span className="pdf-pill-count">({doc.pageCount}ص)</span>
+                </button>
+                <button
+                  type="button"
+                  className="attach-x"
+                  aria-label="إلغاء تفعيل الملف"
+                  onClick={() => onRemoveActivePdf?.(doc.id)}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+
+            {activePdfDocs.length > 0 && (
+              <button
+                type="button"
+                className="pdf-scope-pill"
+                title="تبديل نطاق البحث بين الملفات المرفوعة فقط أو مع كتب الكلية"
+                onClick={onToggleRagScope}
+              >
+                {ragScope === "both" ? "📚 الملف + كتب الكلية" : "🎯 الملف المرفوع فقط"}
+              </button>
+            )}
+
             {activeAttach && (
               <div className="attach-pill">
                 <span>📎 {activeAttach.name}</span>
@@ -539,6 +578,40 @@ const Composer = forwardRef(function Composer({
                   <circle cx="9" cy="10" r="2" />
                   <path d="m21 16-5-5-9 9" />
                 </svg>
+              )}
+            </motion.button>
+            <motion.button
+              type="button"
+              className={`comp-btn pdf-comp-btn ${activePdfDocs.length > 0 ? "has-active-pdf" : ""}`}
+              title={
+                activePdfDocs.length > 0
+                  ? `ملفات PDF نشطة (${activePdfDocs.length}) — إدارة وشرح الرسومات`
+                  : totalPdfCount > 0
+                    ? `رفع أو إدارة ملفات PDF (${totalPdfCount})`
+                    : "رفع ملف PDF (محاضرة / سلايدات)"
+              }
+              aria-label="رفع أو إدارة ملفات PDF"
+              disabled={visionLoading || isRecording || isTranscribing || busy}
+              whileTap={visionLoading || isRecording || isTranscribing || busy ? undefined : { scale: 0.92 }}
+              onClick={() => onOpenPdfModal?.(null)}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+              {activePdfDocs.length > 0 && (
+                <span className="pdf-btn-badge">{activePdfDocs.length}</span>
               )}
             </motion.button>
           </div>

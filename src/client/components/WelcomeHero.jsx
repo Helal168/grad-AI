@@ -10,7 +10,7 @@ import { ArrowRight, Send, Sparkles, X } from "lucide-react";
 import { QUICK_TWEAKS, SUBJECT_CHIPS, SUGGESTION_CARDS } from "../data/cards";
 
 function buildScatterMap(selectedId) {
-  const ids = [...SUGGESTION_CARDS.map((c) => c.id), "feat-voice", "feat-vision"];
+  const ids = [...SUGGESTION_CARDS.map((c) => c.id), "feat-voice", "feat-vision", "feat-pdf"];
   const map = {};
   const total = Math.max(1, ids.length - 1);
   let idx = 0;
@@ -48,10 +48,12 @@ function getCardEntrance(index, dropY, sideX) {
 export default function WelcomeHero({
   currentMode = "fast",
   voiceStatus = { state: "idle", seconds: 0 },
+  pdfCount = 0,
   onSend,
   onOpenVoice,
   onCancelVoice,
   onOpenVision,
+  onOpenPdf,
 }) {
   const [selectedCard, setSelectedCard] = useState(null);
   const [draftText, setDraftText] = useState("");
@@ -345,6 +347,15 @@ export default function WelcomeHero({
               sub: "ارفع صورة سلايد",
               onClick: onOpenVision,
               delayIdx: 7,
+            },
+            {
+              id: "feat-pdf",
+              isVoice: false,
+              emoji: "📄",
+              title: pdfCount > 0 ? `ملفات PDF (${pdfCount})` : "رفع ملف PDF",
+              sub: "بحث بالصفحة + شرح الرسومات",
+              onClick: onOpenPdf,
+              delayIdx: 8,
             },
           ].map((feat) => {
             const scatter = scatterMap[feat.id];
