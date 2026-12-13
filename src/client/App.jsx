@@ -5,7 +5,9 @@ import WelcomeHero from "./components/WelcomeHero";
 import ChatMessages from "./components/ChatMessages";
 import Composer from "./components/Composer";
 import { VisionModal } from "./components/Modals";
+import PdfModal from "./components/PdfModal";
 import FlyingStars from "./components/FlyingStars";
+import { listPdfs } from "./utils/pdf";
 
 export default function App() {
   const [ollamaOnline, setOllamaOnline] = useState(null);
@@ -22,6 +24,13 @@ export default function App() {
 
   const [voiceStatus, setVoiceStatus] = useState({ state: "idle", seconds: 0 });
   const [visionOpen, setVisionOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfModalFocus, setPdfModalFocus] = useState(null);
+  const [pdfDocs, setPdfDocs] = useState([]);
+  const [activeDocIds, setActiveDocIds] = useState([]);
+  const [ragScope, setRagScope] = useState("uploaded"); // "uploaded" | "both"
+  const [pdfLimits, setPdfLimits] = useState(null);
+  const [visionModel, setVisionModel] = useState("qwen3.5:2b");
   const [welcomeKey, setWelcomeKey] = useState(0);
 
   const controllerRef = useRef(null);
@@ -76,9 +85,18 @@ export default function App() {
         }
         setGeminiOn(Boolean(s.gemini));
         setOllamaOnline(Boolean(s.ollama));
+        if (s.pdfLimits) setPdfLimits(s.pdfLimits);
+        if (s.visionModel) setVisionModel(s.visionModel);
       } catch {
         if (!active) return;
         setOllamaOnline(false);
+      }
+      try {
+        const docs = await listPdfs();
+        if (!active) return;
+        setPdfDocs(docs);
+      } catch {
+        // ignore if server is starting up
       }
     }
     loadStatus();
@@ -133,6 +151,7 @@ export default function App() {
           history: history.slice(-10),
           model: selectedModel,
           mode: currentMode,
+          ...(activeDocIds.length ? { docIds: activeDocIds, scope: ragScope } : {}),
         }),
         signal: ac.signal,
       });
@@ -266,6 +285,39 @@ export default function App() {
     }
   }, []);
 
+  const handleOpenPdfModal = useCallback((focus = null) => {
+    setPdfModalFocus(focus);
+    setPdfOpen(true);
+  }, []);
+
+  const handlePdfUploaded = useCallback((doc) => {
+    setPdfDocs((prev) => [doc, ...prev.filter((d) => d.id !== doc.id)]);
+    setActiveDocIds((prev) => (prev.includes(doc.id) ? prev : [doc.id, ...prev].slice(0, 5)));
+  }, []);
+
+  const handlePdfUpdated = useCallback((doc) => {
+    setPdfDocs((prev) => prev.map((d) => (d.id === doc.id ? doc : d)));
+  }, []);
+
+  const handlePdfDeleted = useCallback((docId) => {
+    setPdfDocs((prev) => prev.filter((d) => d.id !== docId));
+    setActiveDocIds((prev) => prev.filter((id) => id !== docId));
+  }, []);
+
+  const handleToggleActiveDoc = useCallback((docId) => {
+    setActiveDocIds((prev) =>
+      prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId].slice(0, 5)
+    );
+  }, []);
+
+  const handleAskAboutPdfPage = useCallback((docId, promptText) => {
+    if (docId) {
+      setActiveDocIds((prev) => (prev.includes(docId) ? prev : [docId, ...prev].slice(0, 5)));
+    }
+    setInputValue(promptText);
+  }, []);
+
+  const activePdfDocs = pdfDocs.filter((d) => activeDocIds.includes(d.id));
   const showWelcome = messages.length === 0;
 
   return (
@@ -297,10 +349,12 @@ export default function App() {
                 <WelcomeHero
                   currentMode={currentMode}
                   voiceStatus={voiceStatus}
+                  pdfCount={pdfDocs.length}
                   onSend={handleSend}
                   onOpenVoice={() => composerRef.current?.triggerMic()}
                   onCancelVoice={() => composerRef.current?.cancelVoice()}
                   onOpenVision={() => setVisionOpen(true)}
+                  onOpenPdf={() => handleOpenPdfModal(null)}
                 />
               </motion.div>
             ) : (
@@ -312,7 +366,10 @@ export default function App() {
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               >
-                <ChatMessages messages={messages} />
+                <ChatMessages
+                  messages={messages}
+                  onExplainPdfPage={(docId, page) => handleOpenPdfModal({ docId, page })}
+                />
               </motion.div>
             )}
           </AnimatePresence>
@@ -327,6 +384,12 @@ export default function App() {
           busy={busy}
           activeAttach={activeAttach}
           onClearAttach={() => setActiveAttach(null)}
+          activePdfDocs={activePdfDocs}
+          totalPdfCount={pdfDocs.length}
+          ragScope={ragScope}
+          onToggleRagScope={() => setRagScope((s) => (s === "uploaded" ? "both" : "uploaded"))}
+          onRemoveActivePdf={handleToggleActiveDoc}
+          onOpenPdfModal={handleOpenPdfModal}
           onTranscript={handleTranscript}
           onVisionResult={handleVisionResult}
           onVoiceStateChange={setVoiceStatus}
@@ -337,6 +400,21 @@ export default function App() {
           open={visionOpen}
           onClose={() => setVisionOpen(false)}
           onExtract={handleVisionResult}
+        />
+
+        <PdfModal
+          open={pdfOpen}
+          onClose={() => setPdfOpen(false)}
+          docs={pdfDocs}
+          activeDocIds={activeDocIds}
+          onToggleActiveDoc={handleToggleActiveDoc}
+          onDocUploaded={handlePdfUploaded}
+          onDocUpdated={handlePdfUpdated}
+          onDocDeleted={handlePdfDeleted}
+          onAskAboutPage={handleAskAboutPdfPage}
+          initialFocus={pdfModalFocus}
+          pdfLimits={pdfLimits}
+          visionModel={visionModel}
         />
       </div>
     </MotionConfig>

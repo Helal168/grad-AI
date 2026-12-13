@@ -11,6 +11,22 @@ import { dirname, extname, join, resolve } from "node:path";
 import { runAgent, MODEL, OLLAMA_URL } from "./agent.mjs";
 import { cleanDialect } from "./dialect/cleaner.mjs";
 import { MAX_IMAGE_BYTES, runTwoPassTesseractOcr, unloadOllama } from "./vision/vision.mjs";
+import {
+  MAX_OCR_PAGES,
+  MAX_PDF_BYTES,
+  MAX_PDF_PAGES,
+  PDF_PREVIEW_MAX_DIM,
+  renderPdfFilePageToPng,
+} from "./pdf/extract.mjs";
+import { ingestUploadedPdf } from "./pdf/ingest.mjs";
+import { DIAGRAM_VISION_MODEL, explainPdfDiagram } from "./pdf/diagram.mjs";
+import {
+  deletePdfDocument,
+  getPdfDocument,
+  getPdfSourcePath,
+  listPdfDocuments,
+  validateDocId,
+} from "./pdf/store.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = resolve(__dir, "..");
@@ -63,11 +79,17 @@ const WHISPER_BIN = process.env.WHISPER_BIN || "E:\\gradAI\\whisper\\Release\\wh
 const WHISPER_MODEL = process.env.WHISPER_MODEL || "E:\\gradAI\\whisper\\Release\\ggml-medium-q5_0.bin";
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 const MAX_VISION_BODY_BYTES = 15 * 1024 * 1024;
+const MAX_PDF_BODY_BYTES = MAX_PDF_BYTES + 2 * 1024 * 1024;
 const execFileAsync = promisify(execFile);
-let transcribing = false;
 let activeTranscribeAbort = null;
 let activeTranscribeDone = null;
-let visionBusy = false;
+// Unified single heavy-job lock for 8GB RAM CPU-only safety (transcribe / vision / pdf-ingest / pdf-diagram).
+let activeHeavyJob = null; // { kind: string, label: string, docId?: string } | null
+
+function heavyJobBusyError() {
+  if (!activeHeavyJob) return null;
+  return `عملية أخرى قيد التنفيذ الآن (${activeHeavyJob.label}). انتظر حتى تنتهي وجرّب تاني.`;
+}
 
 function json(res, code, obj, headers = {}) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", ...headers });
@@ -112,12 +134,29 @@ function friendly(e) {
 }
 
 async function status(res) {
+  const pdfLimits = {
+    maxBytes: MAX_PDF_BYTES,
+    maxPages: MAX_PDF_PAGES,
+    maxOcrPages: MAX_OCR_PAGES,
+  };
   try {
     const r = await fetch(`${OLLAMA_URL}/api/tags`, { signal: AbortSignal.timeout(3000) });
     const data = await r.json();
-    json(res, 200, { ollama: true, models: (data.models ?? []).map((m) => m.name).filter((n) => !/bge|embed|nomic|minilm/i.test(n)), defaultModel: MODEL }); // hide embedding models: they cannot chat
+    json(res, 200, {
+      ollama: true,
+      models: (data.models ?? []).map((m) => m.name).filter((n) => !/bge|embed|nomic|minilm/i.test(n)),
+      defaultModel: MODEL,
+      visionModel: DIAGRAM_VISION_MODEL,
+      pdfLimits,
+    }); // hide embedding models: they cannot chat
   } catch {
-    json(res, 200, { ollama: false, models: [], defaultModel: MODEL });
+    json(res, 200, {
+      ollama: false,
+      models: [],
+      defaultModel: MODEL,
+      visionModel: DIAGRAM_VISION_MODEL,
+      pdfLimits,
+    });
   }
 }
 
@@ -132,13 +171,28 @@ async function chat(req, res) {
     .map((h) => ({ role: h.role, content: h.content.slice(0, 4000) }));
   const model = typeof body.model === "string" && body.model ? body.model : MODEL;
   const mode = body.mode === "deep" ? "deep" : "fast";
+  const docIds = Array.isArray(body.docIds)
+    ? body.docIds.filter((id) => typeof id === "string" && id.trim()).slice(0, 5)
+    : [];
+  const scope =
+    body.scope === "uploaded" || body.scope === "both" || body.scope === "college"
+      ? body.scope
+      : undefined;
 
   res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
   const ac = new AbortController();
   res.on("close", () => { if (!res.writableEnded) ac.abort(); }); // user pressed stop / closed the tab
   const send = (ev) => { if (!res.writableEnded) res.write(JSON.stringify(ev) + "\n"); };
   try {
-    const r = await runAgent(message, history, { model, mode, stream: true, signal: ac.signal, onEvent: send });
+    const r = await runAgent(message, history, {
+      model,
+      mode,
+      docIds,
+      scope,
+      stream: true,
+      signal: ac.signal,
+      onEvent: send,
+    });
     send({ type: "done", answer: r.answer, seconds: r.seconds, tokensPerSec: r.tokensPerSec, toolsCalled: r.toolsCalled });
   } catch (e) {
     if (!ac.signal.aborted) send({ type: "error", message: friendly(e) });
@@ -153,13 +207,26 @@ function execError(label, e) {
   return { status: 500, message: detail ? `${label} failed: ${detail}` : `${label} failed` };
 }
 
-function parseMultipartImage(bodyBuf, contentType) {
+function decodeMultipartFilename(headers, fallback = "upload.bin") {
+  const star = headers.match(/filename\*\s*=\s*(?:UTF-8''|utf-8'')([^;\r\n]+)/i);
+  if (star?.[1]) {
+    try {
+      return decodeURIComponent(star[1].trim().replace(/^"|"$/g, ""));
+    } catch {
+      // fall through
+    }
+  }
+  const plain = headers.match(/filename="([^"]*)"/i);
+  return plain?.[1] || fallback;
+}
+
+function parseMultipartUpload(bodyBuf, contentType, fallbackFilename = "upload.png") {
   const m = String(contentType).match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
   if (!m) throw Object.assign(new Error("Missing multipart boundary"), { status: 400 });
   const sep = Buffer.from(`--${m[1] || m[2]}`, "latin1");
   const headerSep = Buffer.from("\r\n\r\n", "latin1");
 
-  let image = null;
+  let file = null;
   const fields = {};
   let pos = bodyBuf.indexOf(sep);
   while (pos !== -1) {
@@ -179,14 +246,14 @@ function parseMultipartImage(bodyBuf, contentType) {
     const partData = bodyBuf.subarray(dataStart, dataEnd);
 
     const nameMatch = headers.match(/name="([^"]+)"/i);
-    const fileMatch = headers.match(/filename="([^"]*)"/i);
+    const hasFileHeader = /filename\*?=/i.test(headers);
     const typeMatch = headers.match(/Content-Type:\s*([^\r\n]+)/i);
     const fieldName = nameMatch?.[1] ?? "";
 
-    if (fileMatch || fieldName === "image" || fieldName === "file") {
-      image = {
+    if (hasFileHeader || fieldName === "image" || fieldName === "file" || fieldName === "pdf") {
+      file = {
         buffer: partData,
-        filename: fileMatch?.[1] || "upload.png",
+        filename: decodeMultipartFilename(headers, fallbackFilename),
         mimeType: typeMatch?.[1]?.trim() || "application/octet-stream",
       };
     } else if (fieldName) {
@@ -194,7 +261,7 @@ function parseMultipartImage(bodyBuf, contentType) {
     }
     pos = nextSep;
   }
-  return { image, fields };
+  return { file, image: file, fields };
 }
 
 function parseJsonImage(rawBuf) {
@@ -233,13 +300,14 @@ function extFromMeta(filename, mimeType) {
 }
 
 async function vision(req, res) {
-  if (visionBusy) return json(res, 429, { error: "Vision analysis already in progress" }, { Connection: "close" });
+  const busyErr = heavyJobBusyError();
+  if (busyErr) return json(res, 429, { error: busyErr }, { Connection: "close" });
   const len = Number(req.headers["content-length"]);
   if (Number.isFinite(len) && len > MAX_VISION_BODY_BYTES) {
     return json(res, 413, { error: "Image too large (max 10MB)" }, { Connection: "close" });
   }
 
-  visionBusy = true;
+  activeHeavyJob = { kind: "vision", label: "قراءة صورة" };
   const ac = new AbortController();
   res.on("close", () => { if (!res.writableEnded) ac.abort(); });
 
@@ -248,8 +316,8 @@ async function vision(req, res) {
     const rawBuf = await readRawBody(req, MAX_VISION_BODY_BYTES, "Image too large (max 10MB)");
     if (!rawBuf.length) return json(res, 400, { error: "Empty request body" });
 
-    const { image, fields } = ct.includes("multipart/form-data")
-      ? parseMultipartImage(rawBuf, ct)
+    const { image } = ct.includes("multipart/form-data")
+      ? parseMultipartUpload(rawBuf, ct, "upload.png")
       : ct.includes("application/json")
         ? parseJsonImage(rawBuf)
         : { image: { buffer: rawBuf, filename: "upload.png", mimeType: ct || "image/png" }, fields: {} };
@@ -294,21 +362,199 @@ async function vision(req, res) {
     const statusCode = e?.status ?? 500;
     json(res, statusCode, { error: String(e?.message ?? e) });
   } finally {
-    visionBusy = false;
+    if (activeHeavyJob?.kind === "vision") activeHeavyJob = null;
   }
 }
 
+async function pdfUpload(req, res) {
+  const busyErr = heavyJobBusyError();
+  if (busyErr) return json(res, 429, { error: busyErr }, { Connection: "close" });
+  const len = Number(req.headers["content-length"]);
+  const maxMb = Math.round(MAX_PDF_BYTES / (1024 * 1024));
+  if (Number.isFinite(len) && len > MAX_PDF_BODY_BYTES) {
+    return json(res, 413, { error: `حجم ملف الـ PDF أكبر من الحد المسموح (${maxMb}MB).` }, { Connection: "close" });
+  }
+
+  activeHeavyJob = { kind: "pdf-ingest", label: "معالجة ملف PDF" };
+  const ac = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) ac.abort(); });
+
+  try {
+    const ct = String(req.headers["content-type"] ?? "");
+    const rawBuf = await readRawBody(req, MAX_PDF_BODY_BYTES, `حجم ملف الـ PDF أكبر من الحد المسموح (${maxMb}MB).`);
+    if (!rawBuf.length) return json(res, 400, { error: "ملف PDF فارغ." });
+
+    let uploaded;
+    let fields = {};
+    if (ct.includes("multipart/form-data")) {
+      const parsed = parseMultipartUpload(rawBuf, ct, "document.pdf");
+      uploaded = parsed.file;
+      fields = parsed.fields;
+    } else {
+      const headerName = req.headers["x-filename"]
+        ? decodeURIComponent(String(req.headers["x-filename"]))
+        : "document.pdf";
+      uploaded = { buffer: rawBuf, filename: headerName, mimeType: ct || "application/pdf" };
+    }
+
+    if (!uploaded?.buffer?.length) return json(res, 400, { error: "لم يتم رفع ملف PDF." });
+    if (uploaded.buffer.length > MAX_PDF_BYTES) {
+      return json(res, 413, { error: `حجم ملف الـ PDF أكبر من الحد المسموح (${maxMb}MB).` });
+    }
+    if (
+      uploaded.mimeType &&
+      !/^application\/pdf|^application\/octet-stream/i.test(uploaded.mimeType) &&
+      !uploaded.filename.toLowerCase().endsWith(".pdf")
+    ) {
+      return json(res, 400, { error: `نوع الملف غير مدعوم (${uploaded.mimeType}). يُقبل فقط ملفات PDF.` });
+    }
+
+    // Begin NDJSON progress stream for extraction -> OCR -> chunking -> bge-m3 embedding.
+    res.writeHead(200, {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache",
+      "X-Accel-Buffering": "no",
+    });
+    const send = (ev) => {
+      if (!res.writableEnded) res.write(JSON.stringify(ev) + "\n");
+    };
+
+    try {
+      const { doc, warnings } = await ingestUploadedPdf(uploaded.buffer, {
+        filename: uploaded.filename,
+        title: fields.title,
+        signal: ac.signal,
+        onProgress: (ev) => send({ type: "progress", ...ev }),
+        onWarning: (message) => send({ type: "warning", message }),
+      });
+      send({ type: "done", doc, warnings });
+    } catch (e) {
+      if (!ac.signal.aborted && e?.name !== "AbortError") {
+        send({ type: "error", message: friendly(e) });
+      }
+    } finally {
+      if (!res.writableEnded) res.end();
+    }
+  } catch (e) {
+    if (ac.signal.aborted || e?.name === "AbortError") return;
+    if (!res.headersSent) {
+      json(res, e?.status ?? 500, { error: friendly(e) });
+    } else if (!res.writableEnded) {
+      res.end();
+    }
+  } finally {
+    if (activeHeavyJob?.kind === "pdf-ingest") activeHeavyJob = null;
+  }
+}
+
+async function pdfList(res) {
+  const docs = await listPdfDocuments();
+  json(res, 200, { docs });
+}
+
+async function pdfGet(rawId, res) {
+  const docId = validateDocId(rawId);
+  const doc = await getPdfDocument(docId);
+  if (!doc) return json(res, 404, { error: "ملف الـ PDF غير موجود." });
+  json(res, 200, { doc });
+}
+
+async function pdfPreview(rawId, rawPage, res) {
+  const docId = validateDocId(rawId);
+  const pageNum = Number(rawPage);
+  if (!Number.isInteger(pageNum) || pageNum < 1) {
+    return json(res, 400, { error: "رقم الصفحة غير صالح." });
+  }
+  const pdfPath = getPdfSourcePath(docId);
+  const rendered = await renderPdfFilePageToPng(pdfPath, pageNum, {
+    maxDim: PDF_PREVIEW_MAX_DIM,
+  });
+  res.writeHead(200, {
+    "Content-Type": "image/png",
+    "Cache-Control": "private, max-age=3600",
+    "Content-Length": String(rendered.buffer.length),
+  });
+  res.end(rendered.buffer);
+}
+
+async function pdfExplainDiagram(rawId, req, res) {
+  const docId = validateDocId(rawId);
+  const busyErr = heavyJobBusyError();
+  if (busyErr) return json(res, 429, { error: busyErr }, { Connection: "close" });
+
+  let body;
+  try { body = JSON.parse(await readBody(req, 50_000)); }
+  catch { return json(res, 400, { error: "Invalid JSON" }); }
+
+  const pageNum = Number(body?.page);
+  if (!Number.isInteger(pageNum) || pageNum < 1) {
+    return json(res, 400, { error: "رقم الصفحة غير صالح." });
+  }
+
+  activeHeavyJob = { kind: "pdf-diagram", label: `شرح رسمة صفحة ${pageNum}`, docId };
+  const ac = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) ac.abort(); });
+
+  res.writeHead(200, {
+    "Content-Type": "application/x-ndjson; charset=utf-8",
+    "Cache-Control": "no-cache",
+    "X-Accel-Buffering": "no",
+  });
+  const send = (ev) => {
+    if (!res.writableEnded) res.write(JSON.stringify(ev) + "\n");
+  };
+
+  try {
+    const out = await explainPdfDiagram({
+      docId,
+      page: pageNum,
+      prompt: typeof body?.prompt === "string" ? body.prompt : "",
+      model: typeof body?.model === "string" ? body.model : "",
+      force: Boolean(body?.force),
+      indexInRag: body?.indexInRag !== false,
+      signal: ac.signal,
+      onStatus: (st) => send({ type: "status", ...st }),
+      onToken: (text) => send({ type: "token", text }),
+    });
+    send({
+      type: "done",
+      explanation: out.explanation,
+      cached: out.cached,
+      indexedInRag: out.indexedInRag,
+      doc: out.doc,
+    });
+  } catch (e) {
+    if (!ac.signal.aborted && e?.name !== "AbortError") {
+      send({ type: "error", message: friendly(e) });
+    }
+  } finally {
+    if (activeHeavyJob?.kind === "pdf-diagram") activeHeavyJob = null;
+    if (!res.writableEnded) res.end();
+  }
+}
+
+async function pdfDelete(rawId, res) {
+  const docId = validateDocId(rawId);
+  if (activeHeavyJob?.docId === docId) {
+    return json(res, 409, { error: "لا يمكن حذف الملف أثناء معالجته حالياً." });
+  }
+  const deleted = await deletePdfDocument(docId);
+  if (!deleted) return json(res, 404, { error: "الملف غير موجود." });
+  json(res, 200, { ok: true, deleted: true });
+}
+
 async function transcribe(req, res) {
-  if (transcribing && activeTranscribeAbort?.signal.aborted && activeTranscribeDone) {
+  if (activeHeavyJob?.kind === "transcribe" && activeTranscribeAbort?.signal.aborted && activeTranscribeDone) {
     await Promise.race([activeTranscribeDone, new Promise((r) => setTimeout(r, 1500))]);
   }
-  if (transcribing) return json(res, 429, { error: "Transcription already in progress" }, { Connection: "close" });
+  const busyErr = heavyJobBusyError();
+  if (busyErr) return json(res, 429, { error: busyErr }, { Connection: "close" });
   const len = Number(req.headers["content-length"]);
   if (Number.isFinite(len) && len > MAX_AUDIO_BYTES) {
     return json(res, 413, { error: "Audio too large (max 25MB)" }, { Connection: "close" });
   }
 
-  transcribing = true;
+  activeHeavyJob = { kind: "transcribe", label: "تفريغ صوتي" };
   const ac = new AbortController();
   activeTranscribeAbort = ac;
   let resolveDone;
@@ -382,7 +628,7 @@ async function transcribe(req, res) {
     res.off("close", onClientClose);
     if (activeTranscribeAbort === ac) activeTranscribeAbort = null;
     if (activeTranscribeDone === donePromise) activeTranscribeDone = null;
-    transcribing = false;
+    if (activeHeavyJob?.kind === "transcribe") activeHeavyJob = null;
     resolveDone?.();
     if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
   }
@@ -400,10 +646,32 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, cancelled });
     }
     if (req.method === "POST" && url.pathname === "/api/vision") return vision(req, res);
+
+    // Local PDF upload, indexing, preview, and on-demand diagram explanation routes
+    if (req.method === "POST" && url.pathname === "/api/pdf/upload") return await pdfUpload(req, res);
+    if (req.method === "GET" && url.pathname === "/api/pdf") return await pdfList(res);
+
+    const previewMatch = url.pathname.match(/^\/api\/pdf\/([^/]+)\/page\/(\d+)\/preview$/);
+    if (req.method === "GET" && previewMatch) {
+      return await pdfPreview(decodeURIComponent(previewMatch[1]), previewMatch[2], res);
+    }
+
+    const explainMatch = url.pathname.match(/^\/api\/pdf\/([^/]+)\/explain-diagram$/);
+    if (req.method === "POST" && explainMatch) {
+      return await pdfExplainDiagram(decodeURIComponent(explainMatch[1]), req, res);
+    }
+
+    const docMatch = url.pathname.match(/^\/api\/pdf\/([^/]+)$/);
+    if (docMatch) {
+      const docId = decodeURIComponent(docMatch[1]);
+      if (req.method === "GET") return await pdfGet(docId, res);
+      if (req.method === "DELETE") return await pdfDelete(docId, res);
+    }
+
     if (req.method === "GET" && serveStatic(url.pathname, res)) return;
     json(res, 404, { error: "Not found" });
   } catch (e) {
-    if (!res.headersSent) json(res, 500, { error: String(e?.message ?? e) });
+    if (!res.headersSent) json(res, e?.status ?? 500, { error: String(e?.message ?? e) });
     else res.end();
   }
 });

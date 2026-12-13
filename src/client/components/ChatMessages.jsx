@@ -11,6 +11,12 @@ function ToolItem({ tool, index }) {
     summaryText = tool.ok
       ? "🌐 تم الاستعانة بـ Gemini (أونلاين)"
       : "🌐 تعذّر الوصول لـ Gemini";
+  } else if (tool.name === "search_pdf") {
+    const q = tool.args?.query || "";
+    summaryText = `📄 بحث في ملف الـ PDF${q ? ` (${q})` : ""}`;
+  } else if (tool.name === "search_docs") {
+    const q = tool.args?.query || "";
+    summaryText = `📚 بحث في الملفات وكتب الكلية${q ? ` (${q})` : ""}`;
   } else {
     const args = Object.values(tool.args || {}).join("، ");
     summaryText = `🔍 ${tool.name}${args ? ` (${args})` : ""}${tool.ok ? "" : " — فشل"}`;
@@ -60,7 +66,7 @@ function ToolItem({ tool, index }) {
   );
 }
 
-function BotBubble({ msg }) {
+function BotBubble({ msg, onExplainPdfPage }) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -76,6 +82,23 @@ function BotBubble({ msg }) {
 
   const isStreaming = msg.thinkingLabel === "بيكتب…";
   const isSearchingBooks = msg.thinkingLabel === "بيراجع الكتب…";
+
+  // Deduplicate cited visual PDF pages so the student gets a 1-click "Explain diagram" shortcut.
+  const visualPdfPages = [];
+  const seenVisualKeys = new Set();
+  for (const t of msg.tools || []) {
+    const results = t?.result?.results;
+    if (!Array.isArray(results)) continue;
+    for (const r of results) {
+      if (r?.docId && r?.hasVisuals && r?.page) {
+        const key = `${r.docId}#${r.page}`;
+        if (!seenVisualKeys.has(key)) {
+          seenVisualKeys.add(key);
+          visualPdfPages.push({ docId: r.docId, page: r.page, book: r.book });
+        }
+      }
+    }
+  }
 
   return (
     <motion.div
@@ -129,6 +152,20 @@ function BotBubble({ msg }) {
         <div className="msg-meta">
           <div className="meta-stats">{msg.stats || ""}</div>
           <div className="meta-actions">
+            {onExplainPdfPage &&
+              !msg.thinkingLabel &&
+              visualPdfPages.slice(0, 2).map((vp) => (
+                <motion.button
+                  key={`${vp.docId}-${vp.page}`}
+                  type="button"
+                  className="meta-btn pdf-diagram-chip"
+                  title={`شرح الرسمة في صفحة ${vp.page} من ${vp.book}`}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => onExplainPdfPage(vp.docId, vp.page)}
+                >
+                  📊 شرح رسمة ص {vp.page}
+                </motion.button>
+              ))}
             <motion.button
               type="button"
               className={`meta-btn ${copied ? "copied" : ""}`}
@@ -154,7 +191,7 @@ function BotBubble({ msg }) {
   );
 }
 
-export default function ChatMessages({ messages }) {
+export default function ChatMessages({ messages, onExplainPdfPage }) {
   return (
     <>
       {messages.map((msg) =>
@@ -172,7 +209,7 @@ export default function ChatMessages({ messages }) {
             <div className="bubble-user msg">{msg.content}</div>
           </motion.div>
         ) : (
-          <BotBubble key={msg.id} msg={msg} />
+          <BotBubble key={msg.id} msg={msg} onExplainPdfPage={onExplainPdfPage} />
         )
       )}
     </>

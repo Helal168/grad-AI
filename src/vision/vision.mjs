@@ -2,14 +2,17 @@
 // Enforces max 1024px image dimension, dialect cleaning with English-term protection, and zero Ollama vision usage by default.
 
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os, { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { cleanDialect } from "../dialect/cleaner.mjs";
 import { normalizePreprocessMode, preprocessImageBuffer } from "./preprocess.mjs";
 
 const execFileAsync = promisify(execFile);
+const __dir = dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = resolve(__dir, "..", "..");
 
 export const OLLAMA_URL = process.env.OLLAMA_URL ?? "http://localhost:11434";
 export const DEFAULT_VISION_MODEL = process.env.VISION_MODEL ?? "qwen3.5:2b";
@@ -20,7 +23,8 @@ export const DEFAULT_VISION_CONF_THRESHOLD = 75;
 export const MAX_IMAGE_DIM = 1024;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-const TESSERACT_CACHE_DIR = join(tmpdir(), "gradai-tesseract-cache");
+export const TESSERACT_CACHE_DIR =
+  process.env.TESSERACT_CACHE_DIR ?? join(ROOT_DIR, "data", "models", "tesseract");
 const VISION_SYSTEM_PROMPT = `You are an accurate bilingual Arabic + English academic OCR and slide-understanding assistant.
 Read all text in the image (printed or handwritten Arabic, English technical terms, code, and math formulas).
 Never translate or alter English technical terms, symbols, or equations.
@@ -316,13 +320,14 @@ function computeMeanWordConfidence(data) {
     : null;
 }
 
-async function createTesseractWorker() {
+export async function createVisionOcrWorker() {
   let createWorker;
   try {
     ({ createWorker } = await import("tesseract.js"));
   } catch {
     throw Object.assign(new Error("tesseract.js is not installed"), { status: 500 });
   }
+  await mkdir(TESSERACT_CACHE_DIR, { recursive: true });
   return createWorker(["ara", "eng"], 1, {
     cachePath: TESSERACT_CACHE_DIR,
     logger: () => {},
@@ -332,7 +337,7 @@ async function createTesseractWorker() {
 async function runOcrPass(scaledBuffer, mode, getWorker, signal) {
   const passStart = performance.now();
   const preStart = performance.now();
-  const ocrBuffer = await preprocessImageBuffer(scaledBuffer, mode, { signal });
+  const ocrBuffer = mode === "none" ? scaledBuffer : await preprocessImageBuffer(scaledBuffer, mode, { signal });
   const preprocessMs = Math.round(performance.now() - preStart);
   throwIfAborted(signal);
 
@@ -391,7 +396,7 @@ function formatPassMetrics(pass, fallbackMode) {
  * - Otherwise runs Pass 2 with `"gray-contrast"` and returns whichever pass has higher confidence.
  * - If `PREPROCESS_VISION` (or `VISION_PREPROCESS` / `opts.preprocess`) is set, skips two-pass and runs that mode only.
  * @param {Buffer} imageBuffer
- * @param {{ ext?: string, preprocess?: string, threshold?: number|string, maxDim?: number, includeRam?: boolean, signal?: AbortSignal }} [opts]
+ * @param {{ ext?: string, preprocess?: string, threshold?: number|string, maxDim?: number, includeRam?: boolean, signal?: AbortSignal, worker?: any, skipDownscale?: boolean }} [opts]
  */
 export async function runTwoPassTesseractOcr(imageBuffer, opts = {}) {
   const started = performance.now();
@@ -399,16 +404,32 @@ export async function runTwoPassTesseractOcr(imageBuffer, opts = {}) {
 
   const overrideMode = getPreprocessOverride(opts.preprocess);
   const threshold = getVisionConfThreshold(opts.threshold);
-  const scaled = await downscaleImage(imageBuffer, {
-    maxDim: opts.maxDim ?? MAX_IMAGE_DIM,
-    ext: opts.ext,
-    signal: opts.signal,
-  });
+  let scaled;
+  if (opts.skipDownscale) {
+    const dims = readPngDimensions(imageBuffer);
+    scaled = {
+      buffer: imageBuffer,
+      originalWidth: dims.width,
+      originalHeight: dims.height,
+      width: dims.width,
+      height: dims.height,
+      bytes: imageBuffer.length,
+      resizeMs: 0,
+    };
+  } else {
+    scaled = await downscaleImage(imageBuffer, {
+      maxDim: opts.maxDim ?? MAX_IMAGE_DIM,
+      ext: opts.ext,
+      signal: opts.signal,
+    });
+  }
 
-  let worker = null;
+  const externalWorker = opts.worker ?? null;
+  let ownedWorker = null;
   const getWorker = async () => {
-    if (!worker) worker = await createTesseractWorker();
-    return worker;
+    if (externalWorker) return externalWorker;
+    if (!ownedWorker) ownedWorker = await createVisionOcrWorker();
+    return ownedWorker;
   };
 
   let pass1;
@@ -421,8 +442,8 @@ export async function runTwoPassTesseractOcr(imageBuffer, opts = {}) {
       pass2 = await runOcrPass(scaled.buffer, "gray-contrast", getWorker, opts.signal);
     }
   } finally {
-    if (worker) {
-      await worker.terminate().catch(() => {});
+    if (ownedWorker) {
+      await ownedWorker.terminate().catch(() => {});
     }
   }
 

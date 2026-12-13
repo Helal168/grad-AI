@@ -20,3 +20,7 @@ yarn-error.log*
 data/college/*
 !data/college/.gitkeep
 !data/college/README.md
+
+# User-uploaded PDFs, generated embeddings, and cached local OCR language models
+data/uploads/
+data/models/
