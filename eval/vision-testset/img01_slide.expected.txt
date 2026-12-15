@@ -1,0 +1,6 @@
+هياكل البيانات: Stack و Queue
+الـ Stack بيشتغل بنظام LIFO
+الـ Queue بيشتغل بنظام FIFO
+عملية push بتضيف عنصر في آخر الـ Stack
+عملية dequeue بتشيل أول عنصر من الـ Queue
+Data Structures - Section 3
