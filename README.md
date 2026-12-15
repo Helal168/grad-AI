@@ -13,7 +13,7 @@ The project is structured around four core feature tracks:
 3. **Voice Integration (`feature/voice`)**: Local speech-to-text (STT) and voice query processing, allowing students to speak questions naturally and receive voice or streaming responses.
 4. **Document & Slide Vision (`feature/vision`)**: Multimodal document understanding allowing students to upload lecture slides, textbook pages, equations, and photos for automated explanation and Q&A.
 
-Detailed roadmaps and acceptance criteria are documented in [`docs/features/`](docs/features/).
+Detailed roadmaps and acceptance criteria are documented in [`docs/features/`](docs/features/), and feature ownership, branches, and current status are tracked in [`docs/TEAM.md`](docs/TEAM.md).
 
 ---
 
@@ -174,6 +174,7 @@ agent/
 │   └── index.html             # Chat UI implementation
 │
 ├── docs/                      # Project documentation
+│   ├── TEAM.md                # Team ownership, branches, and feature status
 │   ├── README-legacy.txt      # Legacy setup notes
 │   └── features/              # Feature specifications and acceptance criteria
 │       ├── ui.md              # Modern Web UI specification
