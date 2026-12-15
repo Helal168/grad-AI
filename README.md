@@ -2,6 +2,9 @@
 
 An intelligent, privacy-focused local educational AI agent engineered with **Node.js**, **Ollama**, and **Retrieval-Augmented Generation (RAG)**. The agent is designed to assist university students by understanding questions in Egyptian Arabic and English, grounding answers in academic textbooks and lecture materials, and operating entirely on local hardware with optional online fallbacks.
 
+| [Features (`docs/FEATURES.md`)](docs/FEATURES.md) | [Schedule (`docs/PLAN.md`)](docs/PLAN.md) | [Task Checklist (`docs/TASKS.md`)](docs/TASKS.md) | [Team & Ownership (`docs/TEAM.md`)](docs/TEAM.md) |
+| :---: | :---: | :---: | :---: |
+
 ---
 
 ## 🌟 Planned Features
@@ -174,7 +177,10 @@ agent/
 │   └── index.html             # Chat UI implementation
 │
 ├── docs/                      # Project documentation
-│   ├── TEAM.md                # Team ownership, branches, and feature status
+│   ├── FEATURES.md            # Core and feature track descriptions
+│   ├── PLAN.md                # Per-feature schedule and integration/testing days
+│   ├── TASKS.md               # Implementation checklist verified against repo state
+│   ├── TEAM.md                # Team roster, leadership, and branch ownership
 │   ├── README-legacy.txt      # Legacy setup notes
 │   └── features/              # Feature specifications and acceptance criteria
 │       ├── ui.md              # Modern Web UI specification
