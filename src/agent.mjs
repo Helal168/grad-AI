@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { cleanDialect } from "./dialect/cleaner.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 export const OLLAMA_URL = process.env.OLLAMA_URL ?? "http://localhost:11434";
@@ -246,7 +247,7 @@ const SYSTEM_PROMPT = `أنت مساعد تعليمي ودود للطلاب. ا�
 4. لو الأداة رجّعت خطأ، قل ذلك بصراحة، ولا تؤلف معلومات.
 5. كتب الكلية (Problem Solving، Data Science، Internet of Things، CS433) تُضاف تلقائياً في آخر رسالة الطالب تحت عنوان "مقاطع من كتب الكلية" عندما يكون السؤال متعلقاً بها. لا تستدعِ أداة بحث بنفسك.
 6. إذا ظهرت المقاطع فأجب منها فقط، ولا تضف معلومات من خارجها، ولا تكتب اسم الكتاب أو رقم الصفحة لأن النظام يضيفها تلقائياً. وإذا لم تجب المقاطع عن السؤال قل: "غير موجودة في مواد الكلية المتاحة عندي".
-7. أجب بنفس لغة سؤال الطالب (عربي أو إنجليزي)، وأبقِ المصطلحات التقنية بالإنجليزية.
+7. أجب بنفس لغة ولهجة سؤال الطالب: لو السؤال بالعامية المصرية رد بالعامية المصرية، لو بالفصحى رد بالفصحى، لو بالإنجليزي رد بالإنجليزي، وأبقِ المصطلحات التقنية بالإنجليزية دائماً.
 8. إذا لم تظهر مقاطع، وكان السؤال علمياً أو عاماً وليس عن طالب أو المحاضرة، فقل: "غير موجودة في مواد الكلية المتاحة عندي". أما التحية والكلام العادي فرد عليه بشكل طبيعي.`;
 
 // ---------- Ollama calls ----------
@@ -335,6 +336,34 @@ function isLocalIntent(text) {
   return text.length <= 25 && GREET.test(text);
 }
 
+// ---------- reply language / example detection (run on the ORIGINAL text, not the MSA-cleaned one) ----------
+const EGY_MARKERS = /(?<![\p{Script=Arabic}])(?:[وف]?(?:ايه|إيه|ازاي|إزاي|ازاى|إزاى|عايز|عايزة|عايزه|عايزك|عاوز|عاوزة|ده|دي|دول|كده|كدا|ليه|فين|امتى|إمتى|بتاع|بتاعة|بتوع|مش|مفيش|محدش|يعني|اوي|أوي|خالص|برضه|برضو|بقى|بقالي|طب|ماشي|علشان|عشان|اديني|إديني|ادّيني|تديني|هاتلي|اشرحلي|تشرحلي|وضحلي|فهمني|لخصلي|قولي|قولّي|بسطلي|تقترحلي|حاجة|حاجات|ياريت|اللي|احنا|إحنا|إنت|إنتي|بيعمل|بيشتغل|هيجي|هتيجي|ينفع|لسه|لسة|دلوقتي|دلوقت|كام|انهي|أنهي|ليك|ليكي|لأ|اتلخبطت|التانية|التاني|تاني|شوية|كويس|باشا)|م[اأ]?\p{Script=Arabic}{2,}(?:تش|يش))(?![\p{Script=Arabic}])|^\s*هو\s/u;
+export function detectReplyLang(text) {
+  const s = String(text ?? "");
+  const ar = (s.match(/\p{Script=Arabic}/gu) ?? []).length;
+  const lat = (s.match(/[A-Za-z]/g) ?? []).length;
+  if (!ar || ar < lat * 0.3) return "en";
+  return EGY_MARKERS.test(s) ? "egy" : "ar";
+}
+const EXAMPLE_RE = /(مثال|امثلة|أمثلة|أمثله|امثله|مثل\s?ايه|زي\s?ايه|example|examples|e\.g\.|for instance|show me how)/i;
+export function wantsExample(text) {
+  return EXAMPLE_RE.test(String(text ?? ""));
+}
+function langInstruction(lang) {
+  if (lang === "egy")
+    return "ردّ باللهجة المصرية العامية زي ما الطالب بيتكلم (استخدم كلمات زي: ده، دي، يعني، عشان، إزاي، كده، بيعمل، مش). متكتبش بالفصحى ومتردش بالإنجليزي. سيب المصطلحات التقنية بالإنجليزي زي ما هي (مثلاً overfitting، training data، model).";
+  if (lang === "ar")
+    return "أجب باللغة العربية الفصحى، وأبقِ المصطلحات التقنية بالإنجليزية.";
+  return "Answer in English.";
+}
+function exampleInstruction(lang) {
+  if (lang === "en")
+    return "The student asked for an example: you MUST include a section titled **Example:** with one concrete example (use the passages' example if there is one, otherwise a short, simple example of the same idea).";
+  if (lang === "egy")
+    return "الطالب طالب مثال: لازم تكتب جزء عنوانه **مثال:** فيه مثال واحد واضح (لو المقاطع فيها مثال استخدمه، لو مفيش اعمل مثال بسيط يوضح نفس الفكرة).";
+  return "طلب الطالب مثالاً: يجب أن تكتب فقرة بعنوان **مثال:** فيها مثال واحد واضح (من المقاطع إن وجد، وإلا مثال بسيط يوضح الفكرة نفسها).";
+}
+
 // ---------- the agent loop ----------
 // opts: { model, stream, signal, onEvent }  (all optional)
 // events: {type:"token",text} {type:"reset"} {type:"tool",name,args,result,ok}
@@ -342,7 +371,10 @@ export async function runAgent(userText, history = [], opts = {}) {
   // never chat with an embedding model (it shows up in the model list once pulled)
   const model = opts.model && !/bge|embed|nomic|minilm/i.test(opts.model) ? opts.model : MODEL;
   const emit = opts.onEvent ?? (() => {});
-  const userMsg = { role: "user", content: userText };
+  const lang = detectReplyLang(userText);
+  const askExample = wantsExample(userText);
+  const cleanedText = cleanDialect(userText);
+  const userMsg = { role: "user", content: cleanedText };
   const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...history, userMsg];
   const toolsCalled = [];
   const started = Date.now();
@@ -390,13 +422,16 @@ export async function runAgent(userText, history = [], opts = {}) {
       emit({ type: "tool", name: "gemini_fallback", args: { question: userText }, result: { error: e.message }, ok: false });
     }
   }
+  const tailRules = [langInstruction(lang), ...(askExample ? [exampleInstruction(lang)] : [])].join("\n");
   const isLocal = isLocalIntent(userText);
   if (hits.length && !isLocal) {
     const block = hits.map((h, i) => `[${i + 1}] (${h.book}, page ${h.page})\n${h.text}`).join("\n\n");
-    userMsg.content = `${userText}\n\n--- مقاطع من كتب الكلية ---\n${block}\n--- نهاية المقاطع ---\nأجب من المقاطع فقط بلغة السؤال، ولا تكتب اسم الكتاب أو الصفحة (يضيفها النظام).`;
+    userMsg.content = `${cleanedText}\n\n--- مقاطع من كتب الكلية ---\n${block}\n--- نهاية المقاطع ---\nأجب من المقاطع فقط، ولا تكتب اسم الكتاب أو الصفحة (يضيفها النظام).\n${tailRules}`;
     const result = { results: hits.map((h) => ({ book: h.book, page: h.page, text: h.text })) };
     toolsCalled.push({ name: "search_college", args: { query: searchQ }, ok: true });
     emit({ type: "tool", name: "search_college", args: { query: searchQ }, result, ok: true });
+  } else if (lang !== "en") {
+    userMsg.content = `${cleanedText}\n\n(${langInstruction(lang)})`;
   }
   const activeTools = tools.filter((t) => t.function.name !== "search_college");
   const cleanHistory = () => { userMsg.content = userText; }; // keep the big passages out of the chat history
