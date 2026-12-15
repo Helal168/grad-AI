@@ -5,13 +5,18 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { runAgent, MODEL, OLLAMA_URL, geminiEnabled } from "./agent.mjs";
+import { MAX_AUDIO_BYTES, transcribeAudioBuffer } from "./voice/transcribe.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "127.0.0.1"; // localhost only by default
 
-function json(res, code, obj) {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
+let transcribing = false;
+let activeTranscribeAbort = null;
+let activeTranscribeDone = null;
+
+function json(res, code, obj, headers = {}) {
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", ...headers });
   res.end(JSON.stringify(obj));
 }
 
@@ -21,6 +26,27 @@ function readBody(req, limit = 200_000) {
     req.on("data", (c) => { data += c; if (data.length > limit) { reject(new Error("Body too large")); req.destroy(); } });
     req.on("end", () => resolve(data));
     req.on("error", reject);
+  });
+}
+
+function readRawBody(req, limit = MAX_AUDIO_BYTES, tooLargeMsg = "Audio too large (max 25MB)") {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+    const fail = (err) => { if (!settled) { settled = true; reject(err); } };
+    req.on("data", (c) => {
+      if (settled) return;
+      total += c.length;
+      if (total > limit) {
+        req.pause();
+        return fail(Object.assign(new Error(tooLargeMsg), { status: 413 }));
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => { if (!settled) { settled = true; resolve(Buffer.concat(chunks)); } });
+    req.on("error", fail);
+    req.on("close", () => { if (!settled && !req.complete) fail(new Error("Request aborted")); });
   });
 }
 
@@ -65,6 +91,59 @@ async function chat(req, res) {
   res.end();
 }
 
+async function transcribe(req, res) {
+  if (transcribing && activeTranscribeAbort?.signal.aborted && activeTranscribeDone) {
+    await Promise.race([activeTranscribeDone, new Promise((r) => setTimeout(r, 1500))]);
+  }
+  if (transcribing) {
+    return json(res, 429, { error: "Transcription already in progress" }, { Connection: "close" });
+  }
+  const len = Number(req.headers["content-length"]);
+  if (Number.isFinite(len) && len > MAX_AUDIO_BYTES) {
+    return json(res, 413, { error: "Audio too large (max 25MB)" }, { Connection: "close" });
+  }
+
+  transcribing = true;
+  const ac = new AbortController();
+  activeTranscribeAbort = ac;
+  let resolveDone;
+  const donePromise = new Promise((r) => { resolveDone = r; });
+  activeTranscribeDone = donePromise;
+  const onClientClose = () => {
+    if (!res.writableEnded) ac.abort();
+  };
+  res.on("close", onClientClose);
+
+  try {
+    const abortRead = () => { if (!req.complete) req.destroy(); };
+    ac.signal.addEventListener("abort", abortRead, { once: true });
+    let audio;
+    try {
+      audio = await readRawBody(req);
+    } catch (e) {
+      if (ac.signal.aborted || res.writableEnded) return;
+      return json(res, e.status ?? 400, { error: e.message }, { Connection: "close" });
+    } finally {
+      ac.signal.removeEventListener("abort", abortRead);
+    }
+    if (ac.signal.aborted) return;
+
+    const { raw, text } = await transcribeAudioBuffer(audio, { signal: ac.signal });
+    if (!ac.signal.aborted && !res.writableEnded) {
+      json(res, 200, { raw, text });
+    }
+  } catch (e) {
+    if (ac.signal.aborted || e?.name === "AbortError" || res.writableEnded) return;
+    json(res, e?.status ?? 500, { error: String(e?.message ?? e) });
+  } finally {
+    res.off("close", onClientClose);
+    if (activeTranscribeAbort === ac) activeTranscribeAbort = null;
+    if (activeTranscribeDone === donePromise) activeTranscribeDone = null;
+    transcribing = false;
+    resolveDone?.();
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
@@ -74,6 +153,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/api/status") return status(res);
     if (req.method === "POST" && url.pathname === "/api/chat") return chat(req, res);
+    if (req.method === "POST" && url.pathname === "/api/transcribe") return transcribe(req, res);
+    if (req.method === "POST" && url.pathname === "/api/transcribe/cancel") {
+      const cancelled = Boolean(activeTranscribeAbort);
+      activeTranscribeAbort?.abort();
+      return json(res, 200, { ok: true, cancelled });
+    }
     json(res, 404, { error: "Not found" });
   } catch (e) {
     if (!res.headersSent) json(res, 500, { error: String(e?.message ?? e) });
