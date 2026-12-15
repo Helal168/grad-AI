@@ -56,9 +56,13 @@ footer { padding: 10px 16px 14px; background: var(--card); border-top: 1px solid
 form { display: flex; gap: 8px; align-items: flex-end; }
 textarea { flex: 1; resize: none; max-height: 140px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; line-height: 1.5; }
 textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
-.send, .stop { padding: 10px 18px; border-radius: 12px; border: 0; background: var(--primary); color: var(--primary-text); cursor: pointer; font-size: 15px; }
+.send, .stop, .mic { padding: 10px 18px; border-radius: 12px; border: 0; background: var(--primary); color: var(--primary-text); cursor: pointer; font-size: 15px; }
+.mic { background: var(--chip); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; }
+.mic.rec { background: var(--bad); color: #fff; border-color: var(--bad); }
 .stop { background: var(--bad); }
-.send:disabled { opacity: .5; cursor: default; }
+.send:disabled, .mic:disabled { opacity: .5; cursor: default; }
+.voice-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 6px 12px; margin-bottom: 8px; border-radius: 10px; background: var(--chip); border: 1px solid var(--border); }
+.voice-bar.err { color: var(--bad); border-color: var(--bad); }
 .hint { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
 [hidden] { display: none !important; }
 </style>
@@ -80,7 +84,12 @@ textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
   <main id="chat"></main>
 
   <footer>
+    <div id="voiceBar" class="voice-bar" hidden>
+      <span id="voiceInfo"></span>
+      <button id="voiceCancel" class="ghost" type="button">إلغاء ✕</button>
+    </div>
     <form id="form">
+      <button id="mic" class="mic" type="button" title="تسجيل صوتي">🎙️</button>
       <textarea id="input" rows="1" placeholder="اكتب سؤالك هنا…  (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
       <button id="send" class="send" type="submit">إرسال</button>
       <button id="stop" class="stop" type="button" hidden>إيقاف</button>
@@ -291,6 +300,117 @@ input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
 });
 input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; });
+
+const micBtn = $("#mic"), voiceBar = $("#voiceBar"), voiceInfo = $("#voiceInfo"), voiceCancelBtn = $("#voiceCancel");
+const VOICE_MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+let voiceState = "idle", mediaRec = null, mediaStream = null, recChunks = [], recTimer = null, recSec = 0, voiceAc = null, discardRec = false;
+
+function stopMicStream() {
+  if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
+}
+function showVoiceMsg(msg, isErr = false) {
+  voiceBar.hidden = false;
+  voiceBar.className = "voice-bar" + (isErr ? " err" : "");
+  voiceInfo.textContent = msg;
+}
+function resetVoiceUi() {
+  voiceState = "idle";
+  micBtn.className = "mic";
+  micBtn.textContent = "🎙️";
+  micBtn.disabled = busy;
+}
+async function transcribeBlob(blob) {
+  if (!blob || !blob.size) { resetVoiceUi(); showVoiceMsg("لم يتم التقاط صوت. جرّب تاني.", true); return; }
+  voiceState = "transcribing";
+  micBtn.disabled = true;
+  showVoiceMsg("⏳ جاري تفريغ الصوت محلياً…");
+  const ac = new AbortController();
+  voiceAc = ac;
+  try {
+    const res = await fetch("/api/transcribe", {
+      method: "POST",
+      headers: { "Content-Type": blob.type || "application/octet-stream" },
+      body: blob,
+      signal: ac.signal,
+    });
+    if (ac.signal.aborted) return;
+    if (!res.ok) {
+      showVoiceMsg(res.status === 504 ? "انتهت مهلة تفريغ الصوت." : "حدث خطأ أثناء تفريغ الصوت.", true);
+      return;
+    }
+    const data = await res.json();
+    const text = String(data?.text ?? data?.raw ?? "").trim();
+    if (!text) { showVoiceMsg("لم يتم التعرف على كلام واضح.", true); return; }
+    voiceBar.hidden = true;
+    input.value = input.value.trim() ? input.value.trimEnd() + " " + text : text;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  } catch (e) {
+    if (e?.name !== "AbortError" && !ac.signal.aborted) showVoiceMsg("تعذّر الاتصال بالخادم.", true);
+  } finally {
+    if (voiceAc === ac) { voiceAc = null; resetVoiceUi(); }
+  }
+}
+function cancelVoice() {
+  if (voiceState === "recording") {
+    discardRec = true;
+    clearInterval(recTimer);
+    if (mediaRec && mediaRec.state !== "inactive") { mediaRec.onstop = null; try { mediaRec.stop(); } catch {} }
+    mediaRec = null; recChunks = []; stopMicStream();
+    voiceBar.hidden = true; resetVoiceUi();
+  } else if (voiceState === "transcribing" || voiceAc) {
+    const ac = voiceAc; voiceAc = null;
+    if (ac) ac.abort();
+    fetch("/api/transcribe/cancel", { method: "POST" }).catch(() => {});
+    voiceBar.hidden = true; resetVoiceUi();
+  } else {
+    voiceBar.hidden = true;
+  }
+}
+micBtn.addEventListener("click", async () => {
+  if (busy || voiceState === "transcribing") return;
+  if (voiceState === "recording") {
+    clearInterval(recTimer);
+    if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    showVoiceMsg("المتصفح لا يدعم التسجيل الصوتي.", true);
+    return;
+  }
+  discardRec = false;
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    const mimeType = VOICE_MIMES.find((t) => MediaRecorder.isTypeSupported?.(t));
+    mediaRec = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+    mediaRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      clearInterval(recTimer); stopMicStream();
+      const blob = new Blob(recChunks, { type: mediaRec?.mimeType || mimeType || "audio/webm" });
+      recChunks = []; mediaRec = null;
+      if (!discardRec) transcribeBlob(blob);
+    };
+    voiceState = "recording";
+    recSec = 0;
+    micBtn.className = "mic rec";
+    micBtn.textContent = "⏹️";
+    showVoiceMsg("🔴 جاري التسجيل… 00:00");
+    recTimer = setInterval(() => {
+      recSec++;
+      const mm = String(Math.floor(recSec / 60)).padStart(2, "0");
+      const ss = String(recSec % 60).padStart(2, "0");
+      showVoiceMsg("🔴 جاري التسجيل… " + mm + ":" + ss);
+    }, 1000);
+    mediaRec.start();
+  } catch {
+    stopMicStream();
+    resetVoiceUi();
+    showVoiceMsg("تم رفض إذن الميكروفون أو تعذّر تشغيله.", true);
+  }
+});
+voiceCancelBtn.addEventListener("click", cancelVoice);
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && voiceState !== "idle") cancelVoice(); });
 
 showWelcome();
 loadStatus();
