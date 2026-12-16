@@ -8,9 +8,10 @@ import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, extname, join, resolve } from "node:path";
-import { runAgent, MODEL, OLLAMA_URL } from "./agent.mjs";
+import { runAgent, MODEL, OLLAMA_URL, geminiEnabled } from "./agent.mjs";
 import { cleanDialect } from "./dialect/cleaner.mjs";
-import { MAX_IMAGE_BYTES, runTwoPassTesseractOcr, unloadOllama } from "./vision/vision.mjs";
+import { MAX_AUDIO_BYTES, transcribeAudioBuffer } from "./voice/transcribe.mjs";
+import { MAX_IMAGE_BYTES, runTwoPassTesseractOcr } from "./vision/vision.mjs";
 import {
   MAX_OCR_PAGES,
   MAX_PDF_BYTES,
@@ -75,9 +76,6 @@ function serveStatic(pathname, res) {
 }
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "127.0.0.1"; // localhost only by default
-const WHISPER_BIN = process.env.WHISPER_BIN || "E:\\gradAI\\whisper\\Release\\whisper-cli.exe";
-const WHISPER_MODEL = process.env.WHISPER_MODEL || "E:\\gradAI\\whisper\\Release\\ggml-medium-q5_0.bin";
-const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 const MAX_VISION_BODY_BYTES = 15 * 1024 * 1024;
 const MAX_PDF_BODY_BYTES = MAX_PDF_BYTES + 2 * 1024 * 1024;
 const execFileAsync = promisify(execFile);
@@ -565,72 +563,34 @@ async function transcribe(req, res) {
   };
   res.on("close", onClientClose);
 
-  let dir;
   try {
     const abortRead = () => { if (!req.complete) req.destroy(); };
     ac.signal.addEventListener("abort", abortRead, { once: true });
     let audio;
-    try { audio = await readRawBody(req); }
-    catch (e) {
+    try {
+      audio = await readRawBody(req);
+    } catch (e) {
       if (ac.signal.aborted || res.writableEnded) return;
       return json(res, e.status ?? 400, { error: e.message }, { Connection: "close" });
     } finally {
       ac.signal.removeEventListener("abort", abortRead);
     }
     if (ac.signal.aborted) return;
-    if (!audio.length) return json(res, 400, { error: "Empty audio body" });
 
-    dir = await mkdtemp(join(tmpdir(), "transcribe-"));
-    const inputPath = join(dir, "input");
-    const wavPath = join(dir, "audio.wav");
-    const outBase = join(dir, "out");
-    await writeFile(inputPath, audio);
-    if (ac.signal.aborted) return;
-
-    try {
-      await execFileAsync(
-        "ffmpeg",
-        ["-y", "-hide_banner", "-loglevel", "error", "-i", inputPath, "-vn", "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wavPath],
-        { timeout: 60_000, maxBuffer: 2 * 1024 * 1024, windowsHide: true, signal: ac.signal }
-      );
-    } catch (e) {
-      if (ac.signal.aborted) return;
-      const err = execError("ffmpeg", e);
-      return json(res, e?.code === "ENOENT" || err.status === 504 ? err.status : 400, { error: err.message });
-    }
-
-    if (ac.signal.aborted) return;
-    await unloadOllama();
-    if (ac.signal.aborted) return;
-
-    try {
-      await execFileAsync(
-        WHISPER_BIN,
-        ["-m", WHISPER_MODEL, "-f", wavPath, "-l", "ar", "-nt", "-otxt", "-of", outBase],
-        { timeout: 180_000, maxBuffer: 10 * 1024 * 1024, windowsHide: true, signal: ac.signal }
-      );
-    } catch (e) {
-      if (ac.signal.aborted) return;
-      const err = execError("whisper-cli", e);
-      return json(res, err.status, { error: err.message });
-    }
-
-    if (ac.signal.aborted || res.writableEnded) return;
-    const raw = (await readFile(`${outBase}.txt`, "utf8")).trim();
+    const { raw } = await transcribeAudioBuffer(audio, { signal: ac.signal });
     const cleaned = cleanDialect(raw).trim();
     if (!ac.signal.aborted && !res.writableEnded) {
-      json(res, 200, { raw, cleaned });
+      json(res, 200, { raw, cleaned, text: cleaned });
     }
   } catch (e) {
-    if (ac.signal.aborted || res.writableEnded) return;
-    throw e;
+    if (ac.signal.aborted || e?.name === "AbortError" || res.writableEnded) return;
+    json(res, e?.status ?? 500, { error: String(e?.message ?? e) });
   } finally {
     res.off("close", onClientClose);
     if (activeTranscribeAbort === ac) activeTranscribeAbort = null;
     if (activeTranscribeDone === donePromise) activeTranscribeDone = null;
     if (activeHeavyJob?.kind === "transcribe") activeHeavyJob = null;
     resolveDone?.();
-    if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
   }
 }
 
